@@ -6,7 +6,9 @@ function escape(value) {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function card(tool, standalone) {
+const { resolveSubjects } = require('./topics');
+
+function card(tool, subjects, standalone) {
   const t = Object.fromEntries(Object.entries(tool).map(([k,v]) => [k, escape(v)]));
   const heading = standalone ? 'h1' : 'h2';
   function action(label, url, style) {
@@ -30,7 +32,7 @@ function card(tool, standalone) {
       ${tool.badge === 'Classroom Ready' ? `<span class="badge" role="img" title="${badge}" aria-label="${badge}">✓</span>` : ''}
     </div>
     <${heading}>${t.name}</${heading}>
-    <p class="subjects">${escape([tool.topic, ...tool.disciplines].join(' · '))}</p>
+    <p class="subjects">${subjects}</p>
     <p>${t.description}</p>
     <div class="outcome"><strong>Learning outcome</strong><div>${t.outcome}</div></div>
     ${actions ? `<div class="actions">${actions}</div>` : ''}
@@ -52,6 +54,9 @@ function generate(home, records) {
     if (!/^WM-[0-9]{6}$/.test(tool.id)) throw Error('Invalid ID: ' + tool.id);
     const file = tool.id.toLowerCase() + '/index.html';
     if (pages.has(file)) throw Error('Duplicate ID: ' + tool.id);
+    const subjects = resolveSubjects(tool)
+      .map(({ topic, discipline }) => escape(topic + ' in ' + discipline))
+      .join('<br>');
     pages.set(file, `<!doctype html>
 <html lang="en">
 <head>
@@ -65,14 +70,14 @@ function generate(home, records) {
   ${header}
   <main id="main" class="wrap" tabindex="-1">
     <a href="../index.html#home">← Engineering map</a>
-    ${card(tool, true)}
+    ${card(tool, subjects, true)}
     ${tool.demo ? '<p class="preview-note">Fictional example. No external tool or source files are available.</p>' : ''}
   </main>
   ${footer}
 </body>
 </html>
 `);
-    links.push(`<div class="selection">${card(tool, false)}
+    links.push(`<div class="selection">${card(tool, subjects, false)}
       <a class="permalink" href="${file}">View permanent page →</a></div>`);
   }
   const region = /<!-- selection:start -->[\s\S]*?<!-- selection:end -->/;

@@ -3,10 +3,9 @@
     "id": "WM-900001",
     "name": "Teapot Truss",
     "media": "HTML/JS Simulation",
-    "topic": "Statics",
-    "disciplines": [
-      "Civil Engineering",
-      "Mechanical Engineering"
+    "subjects": [
+      { "discipline": "civil", "topic": "statics" },
+      { "discipline": "mechanical", "topic": "statics" }
     ],
     "description": "Move a suspended teapot along a truss and observe how the load shifts between the two supports.",
     "outcome": "Calculate the reactions supporting a suspended teapot.",

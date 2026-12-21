@@ -17,3 +17,9 @@ See the [glossary](GLOSSARY.md) for project terminology and [AGENTS.md](AGENTS.m
 Open [Teapot Truss](wm-900001/index.html) directly, even with scripting disabled. The lowercased Waymark ID determines the directory. Keep that ID when updating the external link.
 
 Edit the example records in `data/demo.json`. Run `node scripts/pages.js` to refresh the marked card region in the homepage and regenerate the standalone pages using the shared header and footer. Run `node --test tests/pages.test.js` to check the generated files. Node is only needed for maintenance.
+
+## Topics and disciplines
+
+Curators maintain [the topic registry](data/topics.json). Keep the keys stable when renaming a topic or discipline. Each topic lists the disciplines approved for that topic in the preview. The starting pairs follow [the demonstration records](docs/demo.md).
+
+In each tool’s `subjects` array, list one pair per intended use. For example, `{"discipline": "civil", "topic": "statics"}` covers Civil Engineering alone. Add a second pair for Mechanical Engineering when the tool supports both. The generator checks every pair before writing any pages.

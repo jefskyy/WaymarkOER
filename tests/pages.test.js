@@ -35,3 +35,32 @@ test('multiple records, optional fields and text escaping', () => {
   assert.doesNotMatch(html, /View Source|class="badge"/);
   assert.match(pages.get(address), /View Source/);
 });
+
+test('one Teapot Truss card per view describes both Statics paths', () => {
+  for (const html of generate(home, [records[0]]).values()) {
+    assert.equal(html.match(/<article class="tool-card">/g)?.length, 1);
+    assert.match(html, />Teapot Truss<\/h[12]>/);
+    assert.match(html, /Statics in Civil Engineering<br>Statics in Mechanical Engineering/);
+  }
+});
+
+test('a tool lists only its selected pairs, even for shared topics', () => {
+  const subjects = [
+    { discipline: 'civil', topic: 'statics' },
+    { discipline: 'mechanical', topic: 'heat-transfer' }
+  ];
+  for (const html of generate(home, [{ ...tool, subjects }]).values()) {
+    assert.match(html, /Statics in Civil Engineering<br>Heat Transfer in Mechanical Engineering/);
+    assert.doesNotMatch(html, /Statics in Mechanical|Heat Transfer in Civil/);
+  }
+});
+
+test('reject missing, unknown, unapproved and repeated subjects', () => {
+  const civil = { discipline: 'civil', topic: 'statics' };
+  const build = subjects => generate(home, [{ ...tool, subjects }]);
+  assert.throws(() => build([]), /Missing subjects/);
+  assert.throws(() => build([{ ...civil, topic: 'constructor' }]), /Unknown topic/);
+  assert.throws(() => build([{ ...civil, discipline: 'unknown' }]), /Unknown discipline/);
+  assert.throws(() => build([{ ...civil, topic: 'heat-transfer' }]), /Unapproved pair/);
+  assert.throws(() => build([civil, civil]), /Duplicate pair/);
+});

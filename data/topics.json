@@ -1,0 +1,14 @@
+{
+  "disciplines": {
+    "civil": "Civil Engineering",
+    "mechanical": "Mechanical Engineering",
+    "chemical": "Chemical Engineering",
+    "biomedical": "Biomedical Engineering",
+    "electrical-computer": "Electrical and Computer Engineering"
+  },
+  "topics": {
+    "statics": { "name": "Statics", "disciplines": ["civil", "mechanical"] },
+    "heat-transfer": { "name": "Heat Transfer", "disciplines": ["mechanical"] },
+    "fluid-dynamics": { "name": "Fluid Dynamics", "disciplines": ["mechanical"] }
+  }
+}
