@@ -30,8 +30,8 @@ function submission(registry = topics) {
       field('course', 'Course', 'Optional course name or number.', false),
       field('outcome', 'Primary learning outcome', 'Describe one thing learners will be able to do in plain language.'),
       field('disciplines', 'Disciplines', 'Choose all that apply.', true, Object.values(disciplines), true),
-      field('topic', 'Topic', 'Choose the closest approved subject.', true, ['Select', 'Create a new topic', ...choices]),
-      field('proposal', 'If you are creating a new topic, write in here.', 'A curator reviews suggestions before adding them.', false),
+      field('topic', 'Topic', 'Choose an approved subject or Create a new topic. Select is incomplete.', true, ['Select', 'Create a new topic', ...choices]),
+      field('proposal', 'If you are creating a new topic, write in here.', 'A name is required for a new topic. A curator reviews suggestions before adding them.', false),
       field('content', 'Content license', 'Identify the noncommercial terms and where to verify them.'),
       field('code', 'Code license', 'Identify the noncommercial terms for code or enter None if there is no code.'),
       field('citation', 'Preferred citation', 'Give the credit and reference as you want them to appear.'),
@@ -62,6 +62,9 @@ function answers(body, form = submission()) {
   }
   if (values.topic === 'Select') throw Error('Choose a topic');
   if (values.topic === 'Create a new topic' && !values.proposal) throw Error('Missing proposed topic name');
+  if (values.format && values.format !== 'HTML' && (!values.name || !values.description)) {
+    throw Error('Non-code resources require a title and description');
+  }
   return values;
 }
 

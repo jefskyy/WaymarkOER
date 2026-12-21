@@ -248,7 +248,7 @@ function searchData(records) {
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const records = [...previewRecords(), ...require('../data/sources.json')];
+  const records = [...previewRecords(), ...require('./curate').approvedRecords(require('../data/sources.json'), reviews)];
   const pages = generate(home, records);
   pages.set('js/search-data.js', searchData(records));
   write(pages);

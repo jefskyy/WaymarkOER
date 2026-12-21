@@ -59,6 +59,8 @@ def metadata(fields, html):
 
 
 def destination(url, resolve):
+    if any(char.isspace() or ord(char) < 32 for char in url):
+        raise ValueError('Invalid HTTPS URL')
     parts = urlsplit(url)
     if (parts.scheme != 'https' or not parts.hostname or parts.username is not None
             or parts.port not in (None, 443) or '%' in parts.netloc or '\\' in url):
@@ -112,7 +114,13 @@ def report(fields, fetch=request, resolve=socket.getaddrinfo):
     except (OSError, http.client.HTTPException, UnicodeError):
         results.append('Connection or response error.')
     except ValueError as error:
-        results.append(str(error))
+        # Parser exceptions can contain untrusted issue text. Only expose fixed diagnostics.
+        reason = str(error)
+        safe = ('Expected a public HTTPS destination on port 443', 'Blocked non-public destination',
+                'No destination address', 'Missing redirect location or too many redirects',
+                'Expected one embedded LearningResource', 'Missing metadata field name',
+                'Missing metadata field description')
+        results.append(reason if reason in safe else 'Invalid URL or metadata.')
     return ' · '.join(results)
 
 

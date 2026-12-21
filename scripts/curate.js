@@ -10,7 +10,7 @@ function validate(tool, review) {
   if (!assess(review).quality || !criteria.listed.every(k => review.findings[k] === 'Pass')) {
     throw Error('Require a dated human review with all listing checks passed');
   }
-  if (!publicContact(tool)) throw Error('Verify public contact and consent');
+  if (tool.status !== 'retired' && !publicContact(tool)) throw Error('Verify public contact and consent');
   for (const key of ['name', 'description', 'author', 'institution', 'media', 'outcome', 'content']) {
     if (typeof tool[key] !== 'string' || !tool[key].trim()) throw Error('Missing ' + key);
   }
@@ -20,6 +20,24 @@ function validate(tool, review) {
     if (url.protocol !== 'https:' || url.username || url.password) throw Error('Expected HTTPS');
   }
   resolveSubjects(tool);
+}
+
+function approvedRecords(records, reviews) {
+  const seen = new Set();
+  for (const tool of records) {
+    if (!/^WM-[0-8]\d{5}$/.test(tool.id) || tool.id === 'WM-000000' || tool.demo !== false ||
+        !['active', 'archived', 'retired'].includes(tool.status) || !Array.isArray(tool.issues) ||
+        !tool.issues.length) throw Error('Invalid curated record');
+    for (const issue of tool.issues) {
+      if (!Number.isSafeInteger(issue) || issue < 1 || seen.has(issue)) throw Error('Invalid or duplicate issue');
+      seen.add(issue);
+    }
+    if (tool.status === 'retired' && ('contact' in tool || 'contactApproved' in tool)) {
+      throw Error('Remove retired contact');
+    }
+    validate(tool, reviews[tool.id]);
+  }
+  return records;
 }
 
 function allocate(records) {
@@ -96,7 +114,7 @@ if (require.main === module) {
   const root = path.resolve(__dirname, '..');
   const state = { records: require('../data/sources.json'), reviews: require('../data/reviews.json') };
   const result = curate(state, JSON.parse(fs.readFileSync(process.argv[2], 'utf8')));
-  const records = [...previewRecords(), ...result.records];
+  const records = [...previewRecords(), ...approvedRecords(result.records, result.reviews)];
   const pages = require('./pages');
   const output = pages.generate(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), records, result.reviews);
   output.set('js/search-data.js', pages.searchData(records));
@@ -110,4 +128,4 @@ if (require.main === module) {
   pages.write(output);
   console.log(result.id);
 }
-module.exports = { curate };
+module.exports = { curate, approvedRecords };

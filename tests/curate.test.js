@@ -103,3 +103,24 @@ test('curator CLI regenerates a temporary preview and leaves no retired contact'
     assert.doesNotMatch(read(file), /test@example/);
   }
 });
+
+test('regeneration rejects missing reviews, duplicate issues and retired contacts', () => {
+  const { approvedRecords } = require('../scripts/curate');
+  const { records, reviews } = curate(empty, request);
+  assert.throws(() => approvedRecords(records, {}), /human/);
+  assert.throws(() => approvedRecords([...records, ...records], reviews), /duplicate issue/);
+  assert.throws(() => approvedRecords([{ ...records[0], status: 'retired' }], reviews), /contact/);
+});
+
+test('a proposed topic needs an approved registry pair before discovery', () => {
+  const proposal = { ...request, body: issue(forms.submit, {
+    topic: 'Create a new topic', proposal: 'Structural statics', contact: 'test@example.invalid',
+    url: 'https://example.invalid/tool', format: 'HTML' }),
+    metadata: { name: 'Beam', description: 'Compare reactions' } };
+  assert.throws(() => curate(empty, proposal), /Unknown topic/);
+  assert.throws(() => curate(empty, { ...proposal, approvedTopic: 'heat-transfer' }), /Unapproved pair/);
+  const state = curate(empty, { ...proposal, approvedTopic: 'statics' });
+  const pages = generate(home, state.records, state.reviews);
+  assert.match(pages.get('sitemap.html'), /Beam/);
+  assert.doesNotMatch(pages.get('sitemap.html'), /Heat Transfer|Structural statics/);
+});

@@ -29,3 +29,9 @@ test('approved registry additions sort after the two fixed choices', () => {
   assert.deepEqual(form.body.find(f => f.id === 'topic').attributes.options,
     ['Select', 'Create a new topic', 'Acoustics', 'Zoology']);
 });
+
+test('issue parser rejects missing manual metadata before URL checking', () => {
+  const pdf = { format: 'PDF', topic: 'Statics', description: '_No response_' };
+  assert.throws(() => answers(issue(pdf)), /title and description/);
+  assert.equal(answers(issue({ ...pdf, format: 'HTML' })).format, 'HTML');
+});
