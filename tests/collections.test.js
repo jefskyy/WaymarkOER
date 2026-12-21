@@ -43,7 +43,7 @@ test('only active disciplines become branches and adding a fixture expands the n
   const branches = records => {
     const html = generate(home, records).get('index.html');
     const data = html.match(/data-branches="([^"]+)"/);
-    return data ? JSON.parse(data[1].replaceAll('&quot;', '"')) : [];
+    return data ? JSON.parse(data[1].replaceAll('&quot;', '"')).map(({ id, label }) => [id, label]) : [];
   };
   const [, pancake, turbine, bridge] = demos;
   const archived = [turbine, bridge];
@@ -53,4 +53,14 @@ test('only active disciplines become branches and adding a fixture expands the n
   const expected = [['civil', 'Civil Engineering'], ['mechanical', 'Mechanical Engineering']];
   assert.deepEqual(branches([pancake, ...archived, fixture]), expected);
   assert.deepEqual(branches(demos), expected);
+});
+
+test('shared Statics routes retain their discipline and the same permanent tool', () => {
+  const html = generate(home, demos).get('index.html');
+  const [civil, mechanical] = JSON.parse(html.match(/data-branches="([^"]+)"/)[1].replaceAll('&quot;', '"'));
+  assert.deepEqual(civil.children.map(t => t.id), ['statics']);
+  assert.deepEqual(mechanical.children.map(t => t.id), ['heat-transfer', 'statics']);
+  assert.deepEqual(civil.children[0], mechanical.children[1]);
+  assert.deepEqual(civil.children[0].children.map(tool => tool.file), ['wm-900001/index.html']);
+  assert.deepEqual(mechanical.children[0].children.map(tool => tool.file), ['wm-900002/index.html']);
 });

@@ -123,3 +123,40 @@ footer p { max-width: 88ch; margin: 0 }
   border-radius: 12px;
   background: radial-gradient(circle, var(--line) 1px, transparent 1px) center / 16px 16px;
 }
+.map-bar {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .65rem 1rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  border-radius: 12px 12px 0 0;
+  font-size: .9rem;
+  color: var(--green);
+  font-weight: 600;
+}
+.map-bar button {
+  flex: none;
+  color: white;
+  background: var(--blue);
+  padding: .55rem .75rem;
+  border-radius: .5rem;
+}
+.map-stage { position: relative }
+.graph { position: absolute; inset: 0; pointer-events: none }
+.choices > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  padding: 0 .5em;
+  overflow-wrap: anywhere;
+  text-align: center;
+  color: var(--green);
+  font-weight: bold;
+  line-height: 1.25;
+  border-radius: .8rem;
+}
+.choices > span { color: white }
+.choices > :is(button, a):hover { background: var(--line); text-decoration: underline }

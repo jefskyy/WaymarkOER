@@ -67,11 +67,11 @@ function generate(home, records) {
     if (!inGraveyard) {
       pairs.forEach(({ discipline }, i) => disciplines.set(tool.subjects[i].discipline, discipline));
     }
-    for (const { discipline, topic } of pairs) {
+    for (const [i, { discipline, topic }] of pairs.entries()) {
       if (!branches.has(discipline)) branches.set(discipline, new Map());
       const topics = branches.get(discipline);
       if (!topics.has(topic)) topics.set(topic, []);
-      topics.get(topic).push({ tool, file });
+      topics.get(topic).push({ tool, file, topicId: tool.subjects[i].topic });
     }
     const subjects = pairs
       .map(({ topic, discipline }) => escape(topic + ' in ' + discipline))
@@ -100,9 +100,20 @@ function generate(home, records) {
     if (!inGraveyard) links.push(`<div class="selection">${card(tool, subjects, false)}
       <a class="permalink" href="${file}">View permanent page →</a></div>`);
   }
-  const labels = [...disciplines].sort((a, b) => a[1].localeCompare(b[1], 'en'));
-  const network = labels.length
-    ? `<div id="network" hidden role="img" aria-label="Engineering: ${escape(labels.map(([, name]) => name).join(', '))}" data-branches="${escape(JSON.stringify(labels))}"></div>`
+  const byLabel = (a, b) => a.label.localeCompare(b.label, 'en');
+  const tree = [...disciplines].map(([id, label]) => ({
+    id, label,
+    children: [...active.get(label)].map(([topic, tools]) => ({
+      id: tools[0].topicId,
+      label: topic,
+      children: tools.map(({ tool, file }) => ({ id: tool.id, label: tool.name, file })).sort(byLabel)
+    })).sort(byLabel)
+  })).sort(byLabel);
+  const network = tree.length
+    ? `<div id="network" hidden data-branches="${escape(JSON.stringify(tree))}">
+      <div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
+      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>
+    </div>`
     : '<p>No active tools are currently listed.</p>';
   const region = /<!-- selection:start -->[\s\S]*?<!-- selection:end -->/;
   if (!region.test(home)) throw Error('Missing selection markers');
