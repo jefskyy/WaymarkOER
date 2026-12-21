@@ -2,6 +2,8 @@
   {
     "id": "WM-900001",
     "name": "Teapot Truss",
+    "aliases": ["Kettle Truss"],
+    "course": "CIV 201",
     "media": "HTML/JS Simulation",
     "subjects": [
       {

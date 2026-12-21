@@ -29,3 +29,9 @@ In each tool’s `subjects` array, list one pair per intended use. For example, 
 [Active tools](sitemap.html) and [archived tools](graveyard.html) use synthetic records from data/demo.json. Run `node scripts/pages.js` and `node --test` to regenerate and verify the preview. Archived contact details are inert examples.
 
 Future production exports, link checks and email jobs should use the corresponding lists from `productionInputs` in scripts/collections.js. Only explicitly non-demo records outside the demo ID list qualify. The preview never runs those jobs.
+
+## Search
+
+Open [Search](index.html#search) to find active and archived tools. Submit an exact ID such as WM-900003 to open its permanent page. Try CIV 201 or Kettle Truss to find Teapot Truss. Each result also links to the first applicable discipline and topic on its collection’s map.
+
+Edit tool aliases and course text in data/demo.json. Maintain concept spellings and broader topic references in data/topics.json. Run `node scripts/pages.js` to regenerate pages and js/search-data.js. Search runs locally in the browser. With scripts disabled, use Find in the active or archived HTML index.

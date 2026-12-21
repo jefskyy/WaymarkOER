@@ -7,8 +7,12 @@
     "electrical-computer": "Electrical and Computer Engineering"
   },
   "topics": {
+    "strength-of-materials": { "name": "Strength of Materials", "disciplines": ["civil", "mechanical"] },
     "statics": { "name": "Statics", "disciplines": ["civil", "mechanical"] },
     "heat-transfer": { "name": "Heat Transfer", "disciplines": ["mechanical"] },
     "fluid-dynamics": { "name": "Fluid Dynamics", "disciplines": ["mechanical"] }
-  }
+  },
+  "concepts": [
+    { "name": "Mohr’s circle", "aliases": ["Mohrs circle", "more circle"], "related": ["strength-of-materials"] }
+  ]
 }

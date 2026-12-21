@@ -281,3 +281,25 @@ html:has(.tool-panel[open]) { overflow: hidden; scrollbar-gutter: stable }
 @media (forced-colors: active) {
   .choices > * { background: Canvas; color: CanvasText; border: 2px solid ButtonText }
 }
+
+#search { width: 100%; overflow-wrap: anywhere }
+#search label { font-weight: 600 }
+.search-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .5rem }
+#query {
+  min-width: 0;
+  flex: 1 1 14rem;
+  font: inherit;
+  border: 1px solid var(--blue);
+  border-radius: 8px;
+  padding: .75rem;
+  color: var(--brown);
+}
+#query:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px }
+#search-help, #matches p { font-size: 1rem; max-width: none; margin: .6rem 0 }
+#search [role="status"] { font-weight: 600; color: var(--green) }
+#matches ul { list-style: none; padding: 0 }
+#matches li { padding-block: 1rem; border-top: 1px solid var(--line) }
+#matches li a:first-child { font-size: 1.2rem }
+#matches small { display: block; margin-block: .4rem; font-size: .9rem }
+#matches li a:last-child { display: inline-block; padding-block: .4rem; font-size: .93rem }
+#matches h2 { color: var(--green); margin-bottom: .5rem }

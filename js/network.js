@@ -186,6 +186,23 @@ function initializeNetwork() {
   });
   container.hidden = false;
   document.querySelector('.map-help').hidden = !stage;
+  // Rebuild both levels so Escape from a search result follows the usual path.
+  const requested = new URLSearchParams(location.search).get('tool');
+  let selected;
+  if (requested && !history.state?.mapPath) {
+    for (const first of orders[defaultOrder]) {
+      const second = first.children.find(branch => branch.children.some(tool => tool.id === requested));
+      if (!second) continue;
+      selected = second.children.findIndex(tool => tool.id === requested);
+      const url = new URL(location.href);
+      url.searchParams.delete('tool');
+      history.replaceState({ mapPath: [] }, '', url);
+      history.pushState({ mapPath: [first.id] }, '');
+      history.pushState({ mapPath: [first.id, second.id] }, '');
+      break;
+    }
+  }
   show(history.state?.mapPath ?? [], false);
+  if (selected !== undefined) focusNode(choices.children[selected + 1]);
   if (stage) new ResizeObserver(layout).observe(stage);
 }
