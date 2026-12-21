@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="css/styles.css">
   <script defer src="js/vendor/cytoscape.min.js"></script>
   <script defer src="js/network.js"></script>
+  <script defer src="js/search-data.js"></script>
+  <script defer src="js/search.js"></script>
   <script defer src="js/tool-card.js"></script>
 </head>
 <body>
@@ -115,8 +117,19 @@
     <section id="search" tabindex="-1">
       <p class="label">Search</p>
       <h1>Find a teaching tool</h1>
-      <p>The preview has no published tools yet. Once the collection opens, you’ll be able to search by topic, title, author or Waymark ID.</p>
-      <a href="#using">Using Waymark →</a>
+      <form role="search" hidden>
+        <label for="query">Search active and archived tools</label>
+        <div class="search-row">
+          <input type="search" id="query" required aria-describedby="search-help">
+          <button class="button">Search</button>
+        </div>
+        <p id="search-help">Try Statics, Jane Doe or CIV 201. Enter a Waymark ID such as WM-900003 to open its page.</p>
+      </form>
+      <p role="status"></p>
+      <div id="matches"></div>
+      <noscript><p>Use your browser’s Find command in either index.</p></noscript>
+      <a class="browse" href="sitemap.html">Active index →</a>
+      <a class="browse" href="graveyard.html">Archived index →</a>
     </section>
     <section id="using" tabindex="-1">
       <p class="label">Using Waymark</p>
