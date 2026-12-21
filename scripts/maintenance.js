@@ -36,7 +36,14 @@ function observe(tool, history, event) {
   if (previous && (cycle < previous || at <= entry.lastCheck)) return false;
   const result = classify(tool, event);
   const month = entry.cycles[cycle];
-  if (!month && (cycle !== at.slice(0, 7) || (previous && entry.cycles[previous].due))) return false;
+  if (!month && cycle !== at.slice(0, 7)) return false;
+  if (!month && previous && entry.cycles[previous].due) {
+    const pending = entry.cycles[previous];
+    // Do not start a second cycle while the original retry window is open.
+    if (pending.started && time < Date.parse(pending.started) + 36 * 3600000) return false;
+    pending.outcome = 'inconclusive';
+    delete pending.due;
+  }
   if (month?.due && at < month.due) return false;
   if (month?.outcome && !(month.outcome === 'failed' && result === 'match')) return false;
 
@@ -73,6 +80,16 @@ function observe(tool, history, event) {
   return true;
 }
 
+function publicRecords(records, history = require('../data/link-history.json')) {
+  return records.map(tool => {
+    const entry = current(tool, history);
+    if (!entry) return tool;
+    const status = entry.streak ? 'archived' : entry.lastSuccess ? 'active' : tool.status;
+    const verified = entry.lastSuccess?.slice(0, 10);
+    return { ...tool, status, verified: verified > tool.verified ? verified : tool.verified };
+  });
+}
+
 function schedule(records, history) {
   return records.filter(eligible).map(tool => {
     const entry = current(tool, history);
@@ -91,6 +108,8 @@ function save(history, file = path.join(__dirname, '../data/link-history.json'))
   fs.renameSync(file + '.tmp', file);
 }
 
+module.exports = { observe, schedule, save, current, publicRecords };
+
 if (require.main === module) {
   const records = require('../data/sources.json');
   const history = require('../data/link-history.json');
@@ -98,8 +117,9 @@ if (require.main === module) {
     const event = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
     const tool = records.find(t => t.id === event.id);
     if (!tool || !observe(tool, history, event)) throw Error('Ineligible, duplicate or out-of-schedule observation');
+    const output = require('./pages').build(records, require('../data/reviews.json'), history);
     save(history);
+    require('./pages').write(output);
   }
   console.log(JSON.stringify(schedule(records, history), null, 2));
 }
-module.exports = { observe, schedule, save, current };

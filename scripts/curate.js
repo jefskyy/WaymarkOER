@@ -3,7 +3,7 @@ const path = require('node:path');
 const { answers, forms } = require('./forms');
 const { assess, criteria } = require('./reviews');
 const { resolveSubjects } = require('./topics');
-const { publicContact, previewRecords } = require('./collections');
+const { publicContact } = require('./collections');
 const { disciplines, topics } = require('../data/topics.json');
 
 function validate(tool, review) {
@@ -110,14 +110,14 @@ function curate(state, decision) {
   return { records, reviews, id };
 }
 
+module.exports = { curate, approvedRecords };
+
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
   const state = { records: require('../data/sources.json'), reviews: require('../data/reviews.json') };
   const result = curate(state, JSON.parse(fs.readFileSync(process.argv[2], 'utf8')));
-  const records = [...previewRecords(), ...approvedRecords(result.records, result.reviews)];
   const pages = require('./pages');
-  const output = pages.generate(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), records, result.reviews);
-  output.set('js/search-data.js', pages.searchData(records));
+  const output = pages.build(result.records, result.reviews);
   for (const [key, value] of [['reviews', result.reviews], ['sources', result.records]]) {
     const file = path.join(root, 'data', key + '.json');
     const original = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -128,4 +128,3 @@ if (require.main === module) {
   pages.write(output);
   console.log(result.id);
 }
-module.exports = { curate, approvedRecords };

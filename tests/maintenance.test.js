@@ -43,3 +43,44 @@ test('blocked checks, outages, early runs and retry recovery never confirm a fai
   assert.equal(schedule([tool], h)[0].cycle, '2027-02');
   assert.equal(observe(tool, h, event(2160)), false);
 });
+
+const { publicRecords } = require('../scripts/maintenance');
+const { generate, searchData } = require('../scripts/pages');
+const home = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+function checkViews(history, status) {
+  const records = publicRecords([tool], history);
+  const pages = generate(home, records);
+  const archived = status === 'archived';
+  for (const file of ['index.html', 'graveyard-map.html']) {
+    const tree = pages.get(file).match(/data-branches="([^"]*)"/)[1];
+    assert.equal(tree.includes(tool.id), archived === file.startsWith('graveyard'));
+  }
+  for (const file of ['sitemap.html', 'graveyard.html']) {
+    assert.equal(pages.get(file).includes('wm-000001/index.html'), archived === file.startsWith('graveyard'));
+  }
+  const page = pages.get('wm-000001/index.html');
+  assert.equal(page.includes('Archived link · Graveyard'), archived);
+  assert.equal(page.includes('Navigate to tool'), !archived);
+  assert.ok(searchData(records).includes('"status": "' + status + '"'));
+}
+
+test('only a confirmed failure archives and only the original resource restores all views', () => {
+  const h = {};
+  for (const minute of dates) {
+    observe(tool, h, event(minute));
+    checkViews(h, minute === 2160 ? 'archived' : 'active');
+  }
+  for (const change of [{ title: 'Parking page' }, { finalUrl: 'https://example.invalid/other' },
+    { resourceId: 'WM-000002' }]) {
+    observe(tool, h, event(2161, undefined, { ...healthy, ...change }));
+    checkViews(h, 'archived');
+  }
+  observe(tool, h, event(2162, undefined, healthy));
+  checkViews(h, 'active');
+  assert.equal(h[tool.id].streak, 0);
+  assert.equal(tool.verified, '2026-12-19');
+  const retired = { ...tool, status: 'retired' };
+  assert.equal(observe(retired, h, event(0, '2027-02', healthy)), false);
+  assert.equal(publicRecords([retired], h)[0].status, 'retired');
+  assert.deepEqual(schedule([retired], h), []);
+});

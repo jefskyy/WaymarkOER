@@ -245,14 +245,17 @@ function searchData(records) {
     JSON.stringify({ tools, terms }, null, 2) + ';\n';
 }
 
-if (require.main === module) {
+function build(sources, assessments, history) {
   const root = path.resolve(__dirname, '..');
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const records = [...previewRecords(), ...require('./curate').approvedRecords(require('../data/sources.json'), reviews)];
-  const pages = generate(home, records);
+  const approved = require('./curate').approvedRecords(sources, assessments);
+  const records = [...previewRecords(), ...require('./maintenance').publicRecords(approved, history)];
+  const pages = generate(home, records, assessments);
   pages.set('js/search-data.js', searchData(records));
-  write(pages);
+  return pages;
 }
+
+if (require.main === module) write(build(require('../data/sources.json'), reviews));
 
 function write(pages) {
   const root = path.resolve(__dirname, '..');
@@ -262,4 +265,4 @@ function write(pages) {
     fs.writeFileSync(dest, html);
   }
 }
-module.exports = { generate, searchData, write };
+module.exports = { generate, searchData, write, build };
