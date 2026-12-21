@@ -57,6 +57,9 @@ function observe(tool, history, event) {
     delete run.due;
     entry.lastSuccess = at;
     entry.streak = 0;
+    for (const prior of Object.values(entry.cycles)) {
+      if (prior.reminder?.state === 'pending') prior.reminder.state = 'cancelled';
+    }
     delete entry.firstFailure;
   } else if (result === 'failure') {
     run.started ??= at;
@@ -72,6 +75,9 @@ function observe(tool, history, event) {
       entry.streak = consecutive ? entry.streak + 1 : 1;
       if (entry.streak === 1) entry.firstFailure = run.started;
       entry.lastFailed = cycle;
+      if (require('./collections').publicContact(tool)) {
+        run.reminder = { key: tool.id + '/' + cycle, state: 'pending', created: at };
+      }
     }
   } else {
     // An inconclusive result consumes no failure slot.
@@ -121,5 +127,7 @@ if (require.main === module) {
     save(history);
     require('./pages').write(output);
   }
-  console.log(JSON.stringify(schedule(records, history), null, 2));
+  const { previews } = require('./reminders');
+  console.log(JSON.stringify({ schedule: schedule(records, history), reminders: previews(records, history) }, null, 2));
 }
+

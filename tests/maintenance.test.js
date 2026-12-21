@@ -84,3 +84,26 @@ test('only a confirmed failure archives and only the original resource restores 
   assert.equal(publicRecords([retired], h)[0].status, 'retired');
   assert.deepEqual(schedule([retired], h), []);
 });
+
+const { previews } = require('../scripts/reminders');
+test('inert draft data excludes demos, retired and unapproved contacts and suppresses repeats', () => {
+  const h = {};
+  fail(h, '2027-01');
+  const run = h[tool.id].cycles['2027-01'];
+  const drafts = () => previews([tool], h);
+  assert.equal(drafts()[0].key, 'WM-000001/2027-01');
+  assert.match(drafts()[0].text, /Graveyard/);
+  assert.equal(JSON.stringify(h).includes(tool.contact), false);
+  for (const patch of [{ demo: true }, { status: 'retired' }, { contactApproved: false },
+    { contact: 'invalid' }, { id: 'WM-900001', demo: false }]) {
+    assert.deepEqual(previews([{ ...tool, ...patch }], h), []);
+  }
+  for (const state of ['claimed', 'delivered', 'error']) {
+    run.reminder.state = state;
+    assert.deepEqual(drafts(), []);
+  }
+  run.reminder.state = 'pending';
+  observe(tool, h, event(2165, undefined, healthy));
+  assert.equal(run.reminder.state, 'cancelled');
+  assert.deepEqual(drafts(), []);
+});
