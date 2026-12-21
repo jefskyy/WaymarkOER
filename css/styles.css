@@ -116,3 +116,10 @@ footer p { max-width: 88ch; margin: 0 }
 .selection + .selection { margin-top: 1rem }
 .archived { display: block; margin-top: 1rem; color: #4B5563 }
 .archived::before { content: "×"; display: inline-block; text-align: center; width: 1.5rem; margin-right: .5rem; background: #4B5563; color: white; border-radius: 1rem 1rem 0 0 }
+
+#network {
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: radial-gradient(circle, var(--line) 1px, transparent 1px) center / 16px 16px;
+}

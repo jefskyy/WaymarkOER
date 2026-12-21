@@ -38,3 +38,19 @@ test('collection boundaries and permanent IDs survive simulated recovery', () =>
     assert.doesNotMatch(pages.get('graveyard.html'), /Heat Transfer/);
   }
 });
+
+test('only active disciplines become branches and adding a fixture expands the network', () => {
+  const branches = records => {
+    const html = generate(home, records).get('index.html');
+    const data = html.match(/data-branches="([^"]+)"/);
+    return data ? JSON.parse(data[1].replaceAll('&quot;', '"')) : [];
+  };
+  const [, pancake, turbine, bridge] = demos;
+  const archived = [turbine, bridge];
+  assert.deepEqual(branches(archived), []);
+  assert.deepEqual(branches([pancake, ...archived]), [['mechanical', 'Mechanical Engineering']]);
+  const fixture = { ...bridge, id: 'WM-900005', status: 'active' };
+  const expected = [['civil', 'Civil Engineering'], ['mechanical', 'Mechanical Engineering']];
+  assert.deepEqual(branches([pancake, ...archived, fixture]), expected);
+  assert.deepEqual(branches(demos), expected);
+});

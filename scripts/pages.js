@@ -49,6 +49,7 @@ function card(tool, subjects, standalone) {
 
 function generate(home, records) {
   const pages = new Map();
+  const disciplines = new Map();
   const active = new Map();
   const archived = new Map();
   const shared = home.match(/<header>[\s\S]*?<\/header>/)[0];
@@ -63,6 +64,9 @@ function generate(home, records) {
     const inGraveyard = tool.status === 'archived';
     const branches = inGraveyard ? archived : active;
     const pairs = resolveSubjects(tool);
+    if (!inGraveyard) {
+      pairs.forEach(({ discipline }, i) => disciplines.set(tool.subjects[i].discipline, discipline));
+    }
     for (const { discipline, topic } of pairs) {
       if (!branches.has(discipline)) branches.set(discipline, new Map());
       const topics = branches.get(discipline);
@@ -96,10 +100,14 @@ function generate(home, records) {
     if (!inGraveyard) links.push(`<div class="selection">${card(tool, subjects, false)}
       <a class="permalink" href="${file}">View permanent page →</a></div>`);
   }
+  const labels = [...disciplines].sort((a, b) => a[1].localeCompare(b[1], 'en'));
+  const network = labels.length
+    ? `<div id="network" hidden role="img" aria-label="Engineering: ${escape(labels.map(([, name]) => name).join(', '))}" data-branches="${escape(JSON.stringify(labels))}"></div>`
+    : '<p>No active tools are currently listed.</p>';
   const region = /<!-- selection:start -->[\s\S]*?<!-- selection:end -->/;
   if (!region.test(home)) throw Error('Missing selection markers');
   pages.set('index.html', home.replace(region, () =>
-    '<!-- selection:start -->\n' + links.join('\n') + '\n<!-- selection:end -->'));
+    '<!-- selection:start -->\n' + network + '\n' + links.join('\n') + '\n<!-- selection:end -->'));
   const indexHeader = shared.replaceAll('href="#', 'href="index.html#');
   pages.set('sitemap.html', resourceIndex(active, indexHeader, footer, false));
   pages.set('graveyard.html', resourceIndex(archived, indexHeader, footer, true));
