@@ -1,4 +1,6 @@
 # Local configuration and credentials
+/external/voice.md
+/external/reasoning.md
 .env
 .env.*
 !.env.example
