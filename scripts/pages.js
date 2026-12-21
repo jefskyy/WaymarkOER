@@ -49,7 +49,6 @@ function card(tool, subjects, standalone) {
 
 function generate(home, records) {
   const pages = new Map();
-  const disciplines = new Map();
   const active = new Map();
   const archived = new Map();
   const shared = home.match(/<header>[\s\S]*?<\/header>/)[0];
@@ -57,6 +56,7 @@ function generate(home, records) {
     .replaceAll('href="#', 'href="../index.html#').replace('src="assets/', 'src="../assets/');
   const footer = home.match(/<footer>[\s\S]*?<\/footer>/)[0];
   const links = [];
+  const archivedCards = [];
   for (const tool of records) {
     if (!/^WM-[0-9]{6}$/.test(tool.id)) throw Error('Invalid ID: ' + tool.id);
     const file = tool.id.toLowerCase() + '/index.html';
@@ -64,14 +64,11 @@ function generate(home, records) {
     const inGraveyard = tool.status === 'archived';
     const branches = inGraveyard ? archived : active;
     const pairs = resolveSubjects(tool);
-    if (!inGraveyard) {
-      pairs.forEach(({ discipline }, i) => disciplines.set(tool.subjects[i].discipline, discipline));
-    }
     for (const [i, { discipline, topic }] of pairs.entries()) {
       if (!branches.has(discipline)) branches.set(discipline, new Map());
       const topics = branches.get(discipline);
       if (!topics.has(topic)) topics.set(topic, []);
-      topics.get(topic).push({ tool, file, topicId: tool.subjects[i].topic });
+      topics.get(topic).push({ tool, file, disciplineId: tool.subjects[i].discipline, topicId: tool.subjects[i].topic });
     }
     const subjects = pairs
       .map(({ topic, discipline }) => escape(topic + ' in ' + discipline))
@@ -88,7 +85,7 @@ function generate(home, records) {
   <a class="skip" href="#main">Skip to content</a>
   ${header}
   <main id="main" class="wrap" tabindex="-1">
-    <a href="../index.html#home">← Engineering map</a>
+    ${inGraveyard ? '<a href="../graveyard-map.html">← Graveyard map</a>' : '<a href="../index.html#home">← Engineering map</a>'}
     ${card(tool, subjects, true)}
     ${inGraveyard ? '<a href="../graveyard.html">Browse the Graveyard</a>' : '<a href="../sitemap.html">Browse the resource index</a>'}
     ${tool.demo ? '<p class="preview-note">Fictional example. No external tool or source files are available.</p>' : ''}
@@ -97,38 +94,71 @@ function generate(home, records) {
 </body>
 </html>
 `);
-    if (!inGraveyard) links.push(`<div class="selection">${card(tool, subjects, false)}
+    (inGraveyard ? archivedCards : links).push(`<div class="selection">${card(tool, subjects, false)}
       <a class="permalink" href="${file}">View permanent page →</a></div>`);
   }
+  const region = /<!-- selection:start -->[\s\S]*?<!-- selection:end -->/;
+  if (!region.test(home)) throw Error('Missing selection markers');
+  pages.set('index.html', home.replace(region, () =>
+    '<!-- selection:start -->\n' + network(active, false) + '\n' + links.join('\n') + '\n<!-- selection:end -->'));
+  const indexHeader = shared.replaceAll('href="#', 'href="index.html#');
+  pages.set('sitemap.html', resourceIndex(active, indexHeader, footer, false));
+  pages.set('graveyard.html', resourceIndex(archived, indexHeader, footer, true));
+  pages.set('graveyard-map.html', `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graveyard map · WaymarkOER</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/vendor/cytoscape.min.js"></script>
+  <script defer src="js/network.js"></script>
+</head>
+<body class="graveyard">
+  <a class="skip" href="#main">Skip to content</a>
+  ${indexHeader}
+  <main id="main" class="wrap" tabindex="-1">
+    <div id="map">
+      <h1>Graveyard map</h1>
+      ${network(archived, true)}
+      <a class="browse" href="graveyard.html">Browse the archived index →</a>
+      ${archivedCards.join('\n')}
+    </div>
+  </main>
+  ${footer}
+</body>
+</html>
+`);
+  return pages;
+}
+
+function network(branches, inGraveyard) {
   const byLabel = (a, b) => a.label.localeCompare(b.label, 'en');
-  const tree = [...disciplines].map(([id, label]) => ({
-    id, label,
-    children: [...active.get(label)].map(([topic, tools]) => ({
+  const tree = [...branches].map(([label, topics]) => ({
+    id: topics.values().next().value[0].disciplineId, label,
+    children: [...topics].map(([topic, tools]) => ({
       id: tools[0].topicId,
       label: topic,
       children: tools.map(({ tool, file }) => ({ id: tool.id, label: tool.name, file })).sort(byLabel)
     })).sort(byLabel)
   })).sort(byLabel);
-  const network = tree.length
-    ? `<div id="network" hidden data-branches="${escape(JSON.stringify(tree))}">
+  return `<div class="collections" role="group" aria-label="Collection">
+      ${inGraveyard
+        ? '<a href="index.html">Active</a><strong>Graveyard</strong>'
+        : '<strong>Active</strong><a href="graveyard-map.html">Graveyard</a>'}
+    </div>
+    <div id="network" hidden data-branches="${escape(JSON.stringify(tree))}">
       <fieldset class="map-order">
         <legend>Start with</legend>
         <label><input type="radio" name="order" value="discipline" checked> Discipline</label>
         <label><input type="radio" name="order" value="topic"> Topic</label>
       </fieldset>
-      <div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
-      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>
+      ${tree.length ? `<div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
+      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>`
+        : ''}
     </div>
-    <p class="map-help" hidden>Use the arrow keys to move, Enter to select and Esc to go back. Tools in this preview are fictional.</p>`
-    : '<p>No active tools are currently listed.</p>';
-  const region = /<!-- selection:start -->[\s\S]*?<!-- selection:end -->/;
-  if (!region.test(home)) throw Error('Missing selection markers');
-  pages.set('index.html', home.replace(region, () =>
-    '<!-- selection:start -->\n' + network + '\n' + links.join('\n') + '\n<!-- selection:end -->'));
-  const indexHeader = shared.replaceAll('href="#', 'href="index.html#');
-  pages.set('sitemap.html', resourceIndex(active, indexHeader, footer, false));
-  pages.set('graveyard.html', resourceIndex(archived, indexHeader, footer, true));
-  return pages;
+${tree.length ? '' : `<p class="empty">No ${inGraveyard ? 'archived' : 'active'} tools are currently listed.</p>`}
+    <p class="map-help" hidden>Use the arrow keys to move, Enter to select and Esc to go back. Tools in this preview are fictional.</p>`;
 }
 
 function resourceIndex(branches, header, footer, inGraveyard) {
@@ -160,7 +190,7 @@ function resourceIndex(branches, header, footer, inGraveyard) {
   <main id="main" class="wrap" tabindex="-1">
     <h1>${title}</h1>
     <p class="preview-note">${inGraveyard ? 'These fictional tools have simulated broken links. Their author contacts are examples only.' : 'Active fictional tools grouped by discipline and topic.'}</p>
-    ${inGraveyard ? '<a href="sitemap.html">Browse active tools</a>' : '<a href="graveyard.html">Browse archived tools in the Graveyard</a>'}
+    ${inGraveyard ? '<a href="graveyard-map.html">Explore the Graveyard map</a> · <a href="sitemap.html">Browse active tools</a>' : '<a href="graveyard.html">Browse archived tools in the Graveyard</a>'}
     ${lines.length ? lines.join('\n    ') : '<p>No tools are currently listed.</p>'}
   </main>
   ${footer}

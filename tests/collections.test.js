@@ -88,3 +88,32 @@ test('topic-first and discipline-first routes preserve exactly the active pairs'
     assert.equal(orders.topic.filter(t => t.id === 'statics').length, records === demos ? 1 : 0);
   }
 });
+
+test('both maps match their own HTML indexes in either order, including empty collections', () => {
+  const { discoveryOrders } = require('../js/network');
+  for (const records of [demos, demos.slice(0, 2), demos.slice(2), []]) {
+    const pages = generate(home, records);
+    for (const archived of [false, true]) {
+      const map = pages.get(archived ? 'graveyard-map.html' : 'index.html');
+      const index = pages.get(archived ? 'graveyard.html' : 'sitemap.html');
+      const expected = records.filter(t => (t.status === 'archived') === archived);
+      const branches = JSON.parse(map.match(/data-branches="([^"]+)"/)[1].replaceAll('&quot;', '"'));
+      assert.equal(map.includes('class="empty"'), expected.length === 0);
+      assert.equal(map.includes('class="map-stage"'), expected.length > 0);
+      for (const tree of Object.values(discoveryOrders(branches))) {
+        const files = tree.flatMap(a => a.children.flatMap(b => b.children.map(t => t.file)));
+        for (const t of demos) {
+          const file = t.id.toLowerCase() + '/index.html';
+          assert.equal(files.includes(file), expected.includes(t));
+          assert.equal(map.includes(file), index.includes(file));
+          assert.equal(map.includes(file), expected.includes(t));
+        }
+      }
+      if (archived) {
+        assert.doesNotMatch(map, /Navigate to tool|View Source|mailto:|href="https?:/);
+        assert.equal(map.match(/class="archived"/g)?.length ?? 0, expected.length);
+        assert.match(index, /href="graveyard-map.html"/);
+      }
+    }
+  }
+});

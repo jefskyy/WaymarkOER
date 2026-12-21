@@ -20,13 +20,16 @@ function initializeNetwork() {
   const container = document.getElementById('network');
   if (!container || !window.cytoscape) return;
 
+  const archived = document.body.classList.contains('graveyard');
+  const switchLink = document.querySelector('.collections a');
+  const defaultOrder = new URLSearchParams(location.search).get('order') === 'topic' ? 'topic' : 'discipline';
   const disciplines = JSON.parse(container.dataset.branches);
   const orders = discoveryOrders(disciplines);
   const picker = container.querySelector('.map-order');
   let order;
-  const root = { id: 'engineering', label: 'Engineering' };
+  const root = { id: 'engineering', label: archived ? 'Graveyard' : 'Engineering' };
   const stage = container.querySelector('.map-stage');
-  const choices = stage.querySelector('.choices');
+  const choices = container.querySelector('.choices');
   const trail = container.querySelector('.map-bar span');
   const back = container.querySelector('button');
   let path = [root];
@@ -47,6 +50,7 @@ function initializeNetwork() {
         style: [
           { selector: 'node', style: { width: 132, height: 60, shape: 'round-rectangle',
             'background-color': '#FFFFFF', 'border-color': '#386B66', 'border-width': 2 } },
+          { selector: 'node.tombstone', style: { 'background-opacity': 0, 'border-width': 0 } },
           { selector: '#center', style: { shape: 'ellipse', width: 126, height: 100,
             'background-color': '#394C39', 'border-color': '#394C39' } },
           { selector: 'edge', style: { width: 3, 'line-color': '#386B66' } }
@@ -58,7 +62,7 @@ function initializeNetwork() {
     current.children.forEach((child, i) => {
       const start = count === 1 ? Math.PI / 2 : -Math.PI / 2 - (count === 2 ? .48 : 0);
       const angle = start + i * 2 * Math.PI / count;
-      nodes.push({ data: { id: child.id }, position: {
+      nodes.push({ classes: archived && child.file ? 'tombstone' : '', data: { id: child.id }, position: {
         x: Math.cos(angle) * (size / 2 - 76 * scale) / scale,
         y: Math.sin(angle) * radius / scale
       } });
@@ -83,9 +87,11 @@ function initializeNetwork() {
 
   function show(ids, focus) {
     const previous = path;
-    order = history.state?.mapOrder === 'topic' ? 'topic' : 'discipline';
+    order = history.state?.mapOrder ?? defaultOrder;
+    switchLink.search = order === 'topic' ? '?order=topic' : '';
     root.children = orders[order];
     picker.querySelector(`[value="${order}"]`).checked = true;
+    if (!stage) return;
     path = [root];
     for (const id of ids) {
       const child = path.at(-1).children.find(item => item.id === id);
@@ -102,6 +108,10 @@ function initializeNetwork() {
       const control = document.createElement('button');
       control.textContent = child.label;
       if (child.file) {
+        if (archived) {
+          control.className = 'tombstone';
+          control.setAttribute('aria-label', child.label + ', archived link');
+        }
         control.setAttribute('aria-haspopup', 'dialog');
         control.onclick = () => {
           const panel = document.getElementById('details-' + child.id);
@@ -124,7 +134,7 @@ function initializeNetwork() {
     }
   }
 
-  choices.addEventListener('keydown', event => {
+  choices?.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (!step) return;
@@ -154,11 +164,11 @@ function initializeNetwork() {
     show([], false);
   });
 
-  back.onclick = () => history.back();
+  if (back) back.onclick = () => history.back();
   window.addEventListener('popstate', () => {
     document.querySelector('.tool-panel[open]')?.close();
     const ids = history.state?.mapPath ?? [];
-    const nextOrder = history.state?.mapOrder ?? 'discipline';
+    const nextOrder = history.state?.mapOrder ?? defaultOrder;
     if (nextOrder === order && ids.length === path.length - 1 && ids.every((id, i) => path[i + 1].id === id)) return;
     show(ids, true);
   });
@@ -170,7 +180,7 @@ function initializeNetwork() {
     }
   });
   container.hidden = false;
-  document.querySelector('.map-help').hidden = false;
+  document.querySelector('.map-help').hidden = !stage;
   show(history.state?.mapPath ?? [], false);
-  new ResizeObserver(layout).observe(stage);
+  if (stage) new ResizeObserver(layout).observe(stage);
 }

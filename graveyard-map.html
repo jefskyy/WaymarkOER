@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graveyard map · WaymarkOER</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/vendor/cytoscape.min.js"></script>
+  <script defer src="js/network.js"></script>
+</head>
+<body class="graveyard">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="index.html#home" aria-label="WaymarkOER home">
+        <span class="cairn"><img src="assets/cairn.jpeg" width="84" height="84" alt=""></span>
+        Waymark<span>OER</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#contribute">Contribute</a>
+        <a href="index.html#search">Search</a>
+        <a href="index.html#using">Using Waymark</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <div id="map">
+      <h1>Graveyard map</h1>
+      <div class="collections" role="group" aria-label="Collection">
+      <a href="index.html">Active</a><strong>Graveyard</strong>
+    </div>
+    <div id="network" hidden data-branches="[{&quot;id&quot;:&quot;civil&quot;,&quot;label&quot;:&quot;Civil Engineering&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;statics&quot;,&quot;label&quot;:&quot;Statics&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;WM-900004&quot;,&quot;label&quot;:&quot;Marshmallow Bridge&quot;,&quot;file&quot;:&quot;wm-900004/index.html&quot;}]}]},{&quot;id&quot;:&quot;mechanical&quot;,&quot;label&quot;:&quot;Mechanical Engineering&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;fluid-dynamics&quot;,&quot;label&quot;:&quot;Fluid Dynamics&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;WM-900003&quot;,&quot;label&quot;:&quot;Bubble Bath Turbine&quot;,&quot;file&quot;:&quot;wm-900003/index.html&quot;}]}]}]">
+      <fieldset class="map-order">
+        <legend>Start with</legend>
+        <label><input type="radio" name="order" value="discipline" checked> Discipline</label>
+        <label><input type="radio" name="order" value="topic"> Topic</label>
+      </fieldset>
+      <div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
+      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>
+    </div>
+
+    <p class="map-help" hidden>Use the arrow keys to move, Enter to select and Esc to go back. Tools in this preview are fictional.</p>
+      <a class="browse" href="graveyard.html">Browse the archived index →</a>
+      <div class="selection"><article class="tool-card">
+    <div class="card-top">
+      <span class="media">HTML/JS Simulation</span>
+      <code>WM-900003</code>
+
+    </div>
+    <strong class="archived">Archived link · Graveyard</strong>
+    <h2>Bubble Bath Turbine</h2>
+    <p class="subjects">Fluid Dynamics in Mechanical Engineering</p>
+    <p>Adjust the flow of bubbles through a miniature turbine and read the shaft speed and torque.</p>
+    <div class="outcome"><strong>Learning outcome</strong><div>Estimate the power supplied by a stream of bubbles.</div></div>
+
+    <div class="details">
+      <div>Author contact: demo-3@example.invalid</div>
+      <strong>Dr. Suds Brook · Kettle College</strong>
+      <div>Code: PolyForm Noncommercial 1.0.0 | Content: CC BY-NC 4.0</div>
+      <div>Last verified: 2026-12-19 · Reviewed: 2026-12-19 (Human)</div>
+    </div>
+  </article>
+      <a class="permalink" href="wm-900003/index.html">View permanent page →</a></div>
+<div class="selection"><article class="tool-card">
+    <div class="card-top">
+      <span class="media">HTML/JS Simulation</span>
+      <code>WM-900004</code>
+
+    </div>
+    <strong class="archived">Archived link · Graveyard</strong>
+    <h2>Marshmallow Bridge</h2>
+    <p class="subjects">Statics in Civil Engineering</p>
+    <p>Apply a load to a candy bridge and compare the forces in its members.</p>
+    <div class="outcome"><strong>Learning outcome</strong><div>Identify which bridge members carry compression.</div></div>
+
+    <div class="details">
+      <div>Author contact: demo-4@example.invalid</div>
+      <strong>Dr. Graham Puff · Kettle College</strong>
+      <div>Code: PolyForm Noncommercial 1.0.0 | Content: CC BY-NC 4.0</div>
+      <div>Last verified: 2026-12-19 · Reviewed: 2026-12-19 (Human)</div>
+    </div>
+  </article>
+      <a class="permalink" href="wm-900004/index.html">View permanent page →</a></div>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <strong>WaymarkOER <span>Preview</span></strong>
+      <p>Curated by Jeffrey Stransky at Rochester Institute of Technology. Listings are curated for research and educational reference and do not constitute official endorsement or IT vetting by RIT.</p>
+    </div>
+  </footer>
+</body>
+</html>
