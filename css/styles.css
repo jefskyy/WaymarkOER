@@ -37,16 +37,16 @@ nav a { padding-block: .65rem; text-decoration: none; color: var(--green); font-
 .resource .tool-card h1 { font-size: 1.75rem; letter-spacing: -.03em; margin: 16px 0 6px }
 .outcome + .details { margin-top: 16px }
 .permalink { display: inline-block; margin: 1rem 0; font-size: .95rem }
-body:not(:has(section:target)) .skip[href="#home"],
-body:has(#about:target) .skip[href="#about"],
+body:not(:has(section:target, .badge-definition:target)) .skip[href="#home"],
+body:has(#about:target, #about .badge-definition:target) .skip[href="#about"],
 body:has(#contribute:target) .skip[href="#contribute"],
 body:has(#submit:target) .skip[href="#submit"],
 body:has(#update:target) .skip[href="#update"],
 body:has(#retire:target) .skip[href="#retire"],
 body:has(#search:target) .skip[href="#search"],
 body:has(#using:target) .skip[href="#using"] { display: block }
-nav a:hover, body:not(:has(section:target)) nav [href="#home"],
-body:has(#about:target) nav [href="#about"],
+nav a:hover, body:not(:has(section:target, .badge-definition:target)) nav [href="#home"],
+body:has(#about:target, #about .badge-definition:target) nav [href="#about"],
 body:has(:is(#contribute,#submit,#update,#retire):target) nav [href="#contribute"],
 body:has(#search:target) nav [href="#search"],
 body:has(#using:target) nav [href="#using"] {
@@ -55,7 +55,7 @@ body:has(#using:target) nav [href="#using"] {
 }
 main { flex: 1; display: grid; align-items: center; padding-block: clamp(3rem,7vw,7rem) }
 main, main > * { outline: none; min-width: 0 }
-section:not(:target), main:has(section:target) #home { display: none }
+section:not(:target, :has(.badge-definition:target)), main:has(section:target, .badge-definition:target) #home { display: none }
 section { max-width: 44rem }
 .label { font: bold .78rem/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--blue) }
 .label { display: flex; align-items: center; gap: .8rem; margin: 0 }
@@ -65,7 +65,7 @@ main p { font-size: clamp(1.05rem,1.4vw,1.25rem); max-width: 46ch }
 .actions { flex-wrap: wrap; gap: 14px; margin: 16px 0 }
 .button { background: var(--green); color: white; padding: .85rem 1.25rem; border-radius: 8px; text-decoration: none }
 .button:hover { background: var(--blue) }
-main:has(#home:target), main:not(:has(section:target)) { padding-block: 2rem }
+main:has(#home:target), main:not(:has(section:target, .badge-definition:target)) { padding-block: 2rem }
 #map { max-width: 38rem; margin: auto }
 #map h1 { font-size: 2rem; letter-spacing: -.035em; margin: 0 }
 .preview-note { font-size: .92rem; max-width: none; margin: .6rem 0 1.3rem }
@@ -83,60 +83,56 @@ main:has(#home:target), main:not(:has(section:target)) { padding-block: 2rem }
 .media { background: #EAD4AF; border-radius: 999px; font-size: .75rem; font-weight: 600; padding: 4px 10px }
 .card-top code { margin-left: auto; font-size: .8rem; color: var(--blue) }
 .tool-card { container-type: inline-size }
-.card-top:has(.badges) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  justify-items: start;
-  row-gap: .45rem;
-}
-.card-top:has(.badges) .media { align-self: end }
-.card-top:has(.badges) code { margin: 0; align-self: start }
 .badges {
-  grid-column: 2;
-  grid-row: 1 / span 2;
   display: flex;
-  max-width: calc(100cqi - 10rem);
-  gap: .25rem;
-  padding: .35rem;
+  flex: none;
+  min-width: 0;
+  padding: 2px;
+  gap: 2px;
   border: 1px solid #d8dfda;
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   background: #f5f7f4;
-  box-shadow: 0 2px 3px #253f3210, 0 6px 16px #253f321a, inset 0 1px white;
+  box-shadow: 0 2px 6px #253f321a;
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  scroll-padding-inline: .35rem;
   scrollbar-width: thin;
   scrollbar-color: var(--blue) transparent;
 }
 .badges a {
   display: grid;
-  flex: 0 0 7.5rem;
-  justify-items: center;
-  align-content: end;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
   scroll-snap-align: start;
-  color: var(--green);
-  text-decoration: none;
-  font-size: .8125rem;
-  padding-bottom: .35rem;
-  border-radius: .95rem;
+  border-radius: .8rem;
 }
-.badges a:is(:hover, :focus-visible) { background: #e3ebe4; outline-offset: -3px }
-.badges a[href$="#archived"] { color: #414c59 }
-.badge { object-fit: contain; flex: none }
-.badges .badge { width: 7.5rem; height: 7.5rem; mix-blend-mode: multiply }
-.badges .badge[src$=".png"] { padding: 1rem }
-.rubric .badge[src$=".jpeg"] { width: 5rem; height: 5rem }
+.badges a:is(:hover, :focus-visible) { background: #dce9df; outline-offset: -3px }
+.badge, .guide-icon { object-fit: contain; flex: none; mix-blend-mode: multiply }
+.badges .badge { width: 3rem; height: 3rem }
+.badge[src$=".png"], .guide-icon[src$=".png"] { padding: .4rem }
+.card-top:has(.badges) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+  row-gap: .25rem;
+}
+.card-top:has(.badges) code { margin: 0 }
+.badges { grid-column: 2; grid-row: 1 / span 2; max-width: min(46cqi, 9.75rem) }
+#about, #using { margin-inline: auto; width: 100% }
+:is(#about, #using) h2 { color: var(--green); margin: 1.6em 0 .45em }
+:is(#about, #using) p { max-width: 62ch; font-size: 1.08rem }
+.badge-guide { margin-block: 1rem; background: white; border: 1px solid var(--line); border-radius: 1rem }
+.badge-definition { display: flex; align-items: center; padding: 1rem; gap: 1rem; scroll-margin-block: 5rem }
+.badge-definition + .badge-definition { border-top: 1px solid var(--line) }
+.badge-definition h3 { margin: 0; color: var(--green) }
+:is(#about, #using) .badge-definition p { margin: .2rem 0 0; font-size: 1rem }
+.badge-definition:target { background: #e6eee5; outline: 2px solid var(--blue); border-radius: .7rem }
+@media (max-width: 30rem) {
+  .badge-definition { align-items: start; padding: .8rem; gap: .6rem }
+  .guide-icon { width: 48px; height: 48px }
+}
 .rubric h2:target { scroll-margin-top: 1rem; text-decoration: underline var(--orange); text-underline-offset: .22em }
-@container (max-width: 34rem) {
-  .card-top:has(.badges a + a) { display: flex; justify-content: space-between }
-  .card-top:has(.badges a + a) code { align-self: center }
-  .badges:has(a + a) { max-width: 100%; margin: .45rem 0 .25rem auto }
-}
-@container (max-width: 18rem) {
-  .card-top:has(.badges) { display: flex; justify-content: space-between }
-  .card-top:has(.badges) code { align-self: center }
-  .badges { max-width: 100%; margin-left: auto }
-}
 .rubric h2 { display: flex; align-items: center; gap: .6rem; margin-top: 1.6rem }
 .assessment { margin-top: .75rem; border-top: 1px solid var(--line) }
 .assessment summary, .rubric-link { font-size: .9rem; color: var(--blue); padding-block: .6rem }

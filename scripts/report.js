@@ -16,7 +16,7 @@ function report(tool, escape) {
   const recipient = address.replaceAll('+', '%2B');
   const href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   return `<details class="link-report">
-      <summary>${preview ? 'Preview a broken link report' : 'Report a broken link'}</summary>
+      <summary id="report">${preview ? 'Preview a broken link report' : 'Report a broken link'}</summary>
       ${preview ? '<p>This fictional draft stays on this page. No email app will open.</p>' :
         `<p><a href="${escape(href)}">Email author about a broken link</a></p>
       <p>Review the draft in your email app before sending. If it doesn’t open, copy the fields below into a new message.</p>`}

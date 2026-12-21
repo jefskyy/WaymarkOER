@@ -49,5 +49,5 @@ test('card ignores self-awarded badges and dates when curator evidence is absent
   const card = generate(home, [tool], {}).get('wm-900001/index.html');
   assert.doesNotMatch(card, /class="badge"|2001-01-01/);
   assert.match(card, /No dated human review/);
-  assert.match(generate(home, [tool]).get('wm-900001/index.html'), /Classroom Ready badge/);
+  assert.match(generate(home, [tool]).get('wm-900001/index.html'), /Classroom Ready\./);
 });

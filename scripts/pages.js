@@ -1,6 +1,6 @@
 const { report } = require('./report');
 const { citations } = require('./citations');
-const { assessment, rubric } = require('./assessment');
+const { assessment, rubric, badgeGuide } = require('./assessment');
 const reviews = require('../data/reviews.json');
 const { previewRecords, publicContact } = require('./collections');
 const fs = require('node:fs');
@@ -53,6 +53,17 @@ function card(tool, subjects, standalone, review) {
 }
 
 function generate(home, records, assessments = reviews) {
+  const example = records.find(t => t.demo && t.status === 'active' && publicContact(t));
+  for (const view of ['about', 'using']) {
+    const region = new RegExp('<!-- ' + view + ':start -->[\\s\\S]*?<!-- ' + view + ':end -->');
+    const link = example ? `<a href="${example.id.toLowerCase()}/index.html#report">See a fictional broken link report</a>` : '';
+    home = home.replace(region, () => `<!-- ${view}:start -->
+      ${badgeGuide(view)}
+      <h2>Report a dead link</h2>
+      <p>Find the tool in the <a href="sitemap.html">resource index</a> or the <a href="graveyard.html">Graveyard</a>. Open its permanent page and expand the broken link report. Include the Waymark ID and the address that failed. A report alone does not change a listing.</p>
+      ${link}
+      <!-- ${view}:end -->`);
+  }
   const pages = new Map();
   const active = new Map();
   const archived = new Map();

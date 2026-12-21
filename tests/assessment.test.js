@@ -75,9 +75,9 @@ test('the ribbon leads with the latest badge and names dead links without relyin
   const pages = generate(home, [tool], { [tool.id]: review });
   for (const file of ['graveyard-map.html', 'wm-900003/index.html']) {
     const html = pages.get(file);
-    const keys = [...html.matchAll(/rubric\.html#(\w+)/g)].map(m => m[1]);
+    const keys = [...html.matchAll(/index\.html#about-(\w+)/g)].map(m => m[1]);
     assert.deepEqual(keys, ['access', 'archived', 'adoptable']);
-    for (const key of keys) assert.ok(pages.get('rubric.html').includes('id="' + key + '"'));
+    for (const key of keys) assert.ok(pages.get('index.html').includes('id="about-' + key + '"'));
     assert.match(html, /alt="Archived · Dead link\./);
   }
 });

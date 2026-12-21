@@ -26,10 +26,10 @@ const labels = {
 };
 
 const descriptions = {
-  classroom: 'Classroom Ready badge: Ready to use in class today. Includes a clear learning objective, a reset button, and brief notes or guiding questions so another instructor can adopt it without guesswork.',
-  adoptable: 'Adoptable OER badge: Our highest standard for open teaching tools. Meets all Classroom Ready standards, includes an open license for legal sharing, and provides editable source files so other faculty can adapt or customize it for their own courses.',
-  access: 'Access Verified badge: Built for all learners. Checked for keyboard-only navigation, readable color contrast, and screen-reader labels—so students can use this tool with assistive technology and no login required.',
-  archived: 'Archived · Dead link. This resource was unavailable at its last monthly check. Contact the author to ask about access.'
+  classroom: 'Classroom Ready. A reviewer checked the learning goal, activity instructions, reset controls where applicable and classroom display.',
+  adoptable: 'Adoptable OER. The tool meets Classroom Ready criteria and includes editable source files, credit and terms that allow adaptation.',
+  access: 'Access Verified. A reviewer checked keyboard controls, contrast, screen reader labels and motion controls where applicable.',
+  archived: 'Archived · Dead link. The tool was unavailable at its last monthly check. Its earlier review remains visible.'
 };
 
 const artwork = {
@@ -39,11 +39,11 @@ const artwork = {
   access: 'access.png'
 };
 
-function icon(key, prefix) {
+function icon(key, prefix, style = 'badge') {
   const text = descriptions[key];
   const src = prefix + 'assets/' + encodeURIComponent(artwork[key]);
-  const size = key === 'access' ? 32 : 104;
-  return `<img class="badge" src="${src}" width="${size}" height="${size}" alt="${text}" title="${text}">`;
+  const size = style === 'guide-icon' ? 68 : 48;
+  return `<img class="${style}" src="${src}" width="${size}" height="${size}" alt="${text}" title="${text}">`;
 }
 
 function assessment(review, archived, standalone, archivedAt) {
@@ -60,10 +60,9 @@ function assessment(review, archived, standalone, archivedAt) {
       new Date(recorded).toISOString().startsWith(recorded) ? recorded : date;
   }
   // Stable ties keep the link warning first, followed by quality and access.
-  const badges = icons.sort((a, b) => updated(b).localeCompare(updated(a))).map(key => {
-    const label = key === 'archived' ? 'Dead link' : groups[key];
-    return `<a href="${prefix}rubric.html#${key}">${icon(key, prefix)}<span aria-hidden="true">${label}</span></a>`;
-  }).join('');
+  const badges = icons.sort((a, b) => updated(b).localeCompare(updated(a))).map(key =>
+    `<a href="${prefix}index.html#about-${key}">${icon(key, prefix)}</a>`
+  ).join('');
   const results = Object.entries(criteria).map(([group, keys]) => {
     const items = keys.map(key => {
       const value = review?.findings?.[key];
@@ -84,9 +83,28 @@ function assessment(review, archived, standalone, archivedAt) {
   };
 }
 
+function badgeGuide(view) {
+  const rows = Object.entries(descriptions).map(([key, text]) => {
+    const label = key === 'archived' ? 'Archived · Dead link' : groups[key];
+    const target = view === 'about' ? ` id="about-${key}" tabindex="-1"` : '';
+    return `<div class="badge-definition"${target}>
+          ${icon(key, '', 'guide-icon')}
+          <div><h3>${label}</h3><p>${text.slice(label.length + 2)}</p></div>
+        </div>`;
+  });
+  return `<h2>What the badges mean</h2>
+      <p>The most recently updated badge sits on the left. Swipe the strip or use Tab to reveal more. Select a badge to read its explanation on About.</p>
+      <div class="badge-guide">
+        ${rows.join('\n        ')}
+      </div>
+      <p>Listed means the tool passed the basic checks. It has no quality badge. Only the highest quality badge appears. Access Verified is independent. A dead link can keep its review badges because availability and teaching quality are checked separately.</p>
+      <a href="rubric.html">Read the review rubric</a>`;
+}
+
 function rubric(header, footer) {
+  const guideLink = key => `<a href="index.html#about-${key}">${icon(key, '')}</a>`;
   const sections = Object.entries(criteria).map(([key, items]) =>
-    `<h2 id="${key}">${key === 'listed' ? '' : icon(key, '')}${groups[key]}</h2>
+    `<h2 id="${key}">${key === 'listed' ? '' : guideLink(key)}${groups[key]}</h2>
     <ul>${items.map(item => `<li>${labels[item]}</li>`).join('')}</ul>`).join('\n    ');
   return `<!doctype html>
 <html lang="en">
@@ -104,7 +122,7 @@ function rubric(header, footer) {
     <p>A human reviewer records Pass, Needs Attention or Not Applicable for each check. Every applicable check must pass, with at least one Pass per group. An unrecorded result leaves that group incomplete.</p>
     <p>Listed tools have no quality icon. Classroom Ready requires Listed, and Adoptable OER requires both earlier groups. Only the highest quality badge appears. Reviewers assess Access Verified separately.</p>
     ${sections}
-    <h2 id="archived">${icon('archived', '')}Archived link</h2>
+    <h2 id="archived">${guideLink('archived')}Archived link</h2>
     <p>The tool was unavailable at its last monthly check. Its Graveyard entry keeps the earlier review and the author’s public contact information.</p>
     <a href="sitemap.html">Browse the resource index</a> · <a href="graveyard.html">Browse the Graveyard</a>
   </main>
@@ -114,4 +132,4 @@ function rubric(header, footer) {
 `;
 }
 
-module.exports = { assessment, rubric };
+module.exports = { assessment, rubric, badgeGuide };

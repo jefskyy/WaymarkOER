@@ -38,7 +38,7 @@ Run `node scripts/forms.js`, `node scripts/pages.js`, `node --test` and `python 
 
 ## Badge order
 
-The card ribbon shows the newest update on the left. Select a badge to read its rubric entry. Swipe or use Tab to reach badges beyond the visible area.
+The card ribbon shows the newest update on the left. Select a badge to read its verification explanation on About. Both About and Using Waymark link to the full rubric. Swipe or use Tab to reach badges beyond the visible area.
 
 Review badges use the dated human assessment. If only some findings changed, curators can record individual update dates in the review, for example `"badgeDates": {"classroom": "2026-12-12", "access": "2026-12-19"}`. Use the keys `classroom`, `adoptable` and `access`. These dates affect order only. The review findings determine which badges appear.
 
