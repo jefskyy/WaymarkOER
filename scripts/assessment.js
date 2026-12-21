@@ -32,9 +32,18 @@ const descriptions = {
   archived: 'This resource was unavailable at its last monthly check. You can contact the author below to ask about access.'
 };
 
+const artwork = {
+  classroom: 'Gemini_Generated_Image_f3b68b94b3dcc63a.jpeg',
+  adoptable: 'Gemini_Generated_Image (2).jpeg',
+  archived: 'Gemini_Generated_Image (1).jpeg',
+  access: 'access.png'
+};
+
 function icon(key, prefix) {
   const text = descriptions[key];
-  return `<img class="badge" src="${prefix}assets/${key}.png" width="32" height="32" alt="${text}" title="${text}">`;
+  const src = prefix + 'assets/' + encodeURIComponent(artwork[key]);
+  const size = key === 'access' ? 32 : 104;
+  return `<img class="badge" src="${src}" width="${size}" height="${size}" alt="${text}" title="${text}">`;
 }
 
 function assessment(review, archived, standalone) {

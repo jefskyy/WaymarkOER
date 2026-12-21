@@ -28,7 +28,14 @@ for (const tool of [records[0], records[2]]) {
         assert.ok(html.includes('href="' + prefix + 'rubric.html"'));
         const badges = [...html.matchAll(/<img class="badge" src="([^"]+)"[^>]+alt="([^"]+)" title="([^"]+)"/g)];
         const names = archived ? [...expected, 'archived'] : expected;
-        assert.deepEqual(badges.map(b => b[1]), names.map(name => prefix + 'assets/' + name + '.png'));
+        const files = {
+          classroom: 'Gemini_Generated_Image_f3b68b94b3dcc63a.jpeg',
+          adoptable: 'Gemini_Generated_Image (2).jpeg',
+          archived: 'Gemini_Generated_Image (1).jpeg',
+          access: 'access.png'
+        };
+        assert.deepEqual(badges.map(b => decodeURIComponent(b[1])), names.map(name => prefix + 'assets/' + files[name]));
+        for (const name of names) assert.ok(fs.existsSync(require.resolve('../assets/' + files[name])));
         for (const [, , alt, title] of badges) {
           assert.equal(alt, title);
           assert.ok(alt.length > 60);
