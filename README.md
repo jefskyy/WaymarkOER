@@ -51,3 +51,7 @@ On an active or archived permanent page, expand the broken link report. The fict
 For a real listing, a curator must verify the public address in `contact` and set `contactApproved` to `true`. Clear approval when the address changes. The email link opens a draft in the reader’s mail app. The copyable fields below it are a separate fallback for readers who compose messages manually. A report never changes listing status.
 
 Retired tools keep their permanent pages and citations. The generator omits their contact details, report controls and discovery entries.
+
+## Monthly maintenance
+
+See [local maintenance](docs/maintenance.md) for the fixture schedule, recovery checks and human follow-up.

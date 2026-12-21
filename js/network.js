@@ -162,6 +162,9 @@ function initializeNetwork() {
     close.onclick = () => panel.close();
     card.replaceWith(panel);
     panel.append(close, card);
+    panel.addEventListener('click', event => {
+      if (event.target.closest('.badges a') && !event.ctrlKey && !event.metaKey) panel.close();
+    });
   }
 
   picker.addEventListener('change', event => {

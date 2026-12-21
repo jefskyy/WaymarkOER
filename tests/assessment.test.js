@@ -27,8 +27,15 @@ for (const tool of [records[0], records[2]]) {
         const prefix = file === page ? '../' : '';
         assert.ok(html.includes('href="' + prefix + 'rubric.html"'));
         const badges = [...html.matchAll(/<img class="badge" src="([^"]+)"[^>]+alt="([^"]+)" title="([^"]+)"/g)];
-        const names = archived ? [...expected, 'archived'] : expected;
-        assert.deepEqual(badges.map(b => b[1]), names.map(name => prefix + 'assets/' + name + '.png'));
+        const names = archived ? ['archived', ...expected] : expected;
+        const files = {
+          classroom: 'Gemini_Generated_Image_f3b68b94b3dcc63a.jpeg',
+          adoptable: 'Gemini_Generated_Image (2).jpeg',
+          archived: 'Gemini_Generated_Image (1).jpeg',
+          access: 'access.png'
+        };
+        assert.deepEqual(badges.map(b => decodeURIComponent(b[1])), names.map(name => prefix + 'assets/' + files[name]));
+        for (const name of names) assert.ok(fs.existsSync(require.resolve('../assets/' + files[name])));
         for (const [, , alt, title] of badges) {
           assert.equal(alt, title);
           assert.ok(alt.length > 60);
@@ -57,5 +64,20 @@ test('public checklist includes only known findings and matches the static rubri
     const items = [...checklist.matchAll(/<li>([^<]+) <strong>/g)];
     assert.equal(items.length, Object.values(criteria).flat().length);
     for (const [, label] of items) assert.ok(rubric.includes('<li>' + label + '</li>'));
+  }
+});
+
+test('the ribbon leads with the latest badge and names dead links without relying on artwork', () => {
+  const tool = { ...records[2], archivedAt: '2026-12-18T12:00:00.000Z' };
+  const findings = Object.fromEntries(Object.values(criteria).flat().map(k => [k, 'Pass']));
+  const review = { human: true, date: '2026-12-20', findings,
+    badgeDates: { adoptable: '2026-12-16', access: '2026-12-20' } };
+  const pages = generate(home, [tool], { [tool.id]: review });
+  for (const file of ['graveyard-map.html', 'wm-900003/index.html']) {
+    const html = pages.get(file);
+    const keys = [...html.matchAll(/index\.html#about-(\w+)/g)].map(m => m[1]);
+    assert.deepEqual(keys, ['access', 'archived', 'adoptable']);
+    for (const key of keys) assert.ok(pages.get('index.html').includes('id="about-' + key + '"'));
+    assert.match(html, /alt="Archived · Dead link\./);
   }
 });

@@ -35,3 +35,11 @@ Run `node scripts/curate.js PATH_TO_DECISION.json`. Review the diff in sources, 
 ## Local verification
 
 Run `node scripts/forms.js`, `node scripts/pages.js`, `node --test` and `python -m unittest discover -s tests`. With Chrome and playwright-core available, run `node scripts/check-contribute.js` and `node scripts/check-access.js`. Set PLAYWRIGHT_CORE to the package directory if installed outside the project. The browser checks inspect form targets offline. No submission, publication or delivery is part of these checks.
+
+## Badge order
+
+The card ribbon shows the newest update on the left. Select a badge to read its verification explanation on About. Both About and Using Waymark link to the full rubric. Swipe or use Tab to reach badges beyond the visible area.
+
+Review badges use the dated human assessment. If only some findings changed, curators can record individual update dates in the review, for example `"badgeDates": {"classroom": "2026-12-12", "access": "2026-12-19"}`. Use the keys `classroom`, `adoptable` and `access`. These dates affect order only. The review findings determine which badges appear.
+
+The Archived badge uses the most recent confirmed failure. A dead link takes priority on a tie or when its archive date is unknown. Quality precedes access on other ties.

@@ -1,7 +1,7 @@
 name: Build and verify local preview
 on:
   push:
-    branches: ['codex/v0.4.0-19-24', main]
+    branches: ['codex/v0.4.0-19-24', 'codex/v0.5.0-25-28', main]
 permissions:
   contents: read
 jobs:
@@ -31,4 +31,5 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/browser/node_modules/playwright-core"
           node scripts/check-contribute.js
+          node scripts/check-guides.js
           node scripts/check-access.js

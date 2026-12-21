@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { generate } = require('../scripts/pages');
-const records = [...require('../data/demo.json'), ...require('../data/sources.json')];
+const records = [...require('../data/demo.json'), ...require('../scripts/maintenance').publicRecords(require('../data/sources.json'))];
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replaceAll('\r\n', '\n');
 const home = read('index.html');
 const tool = { ...records[0], demo: false };
