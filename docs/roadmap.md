@@ -83,6 +83,8 @@ See [monthly maintenance](maintenance.md) and the [visitor guide handoff](handof
 
 Pause on main. [Ticket 30](https://github.com/jefskyy/WaymarkOER/issues/30) is open with all ten native blockers completed. Recheck its criteria and dependencies when authorized to start the local preview validation.
 
-## v0.6.0 local preview
+## v0.6.0 local preview closeout
 
-[Ticket 30 readiness report](handoffs/30.md) records local results, export isolation and remaining gaps. Run `node scripts/export.js` for an empty, isolated static preview. The working preview retains the four fictional listings. Pause for owner review at the end of the roadmap.
+GitHub closed [Ticket 30](https://github.com/jefskyy/WaymarkOER/issues/30) as completed after [commit 8ada471](https://github.com/jefskyy/WaymarkOER/commit/8ada4713c082d91a9204baec2b566709920b60f8) passed the [main build](https://github.com/jefskyy/WaymarkOER/actions/runs/50905222768). All 30 roadmap tickets are complete.
+
+The [readiness report](handoffs/30.md) records local results, export isolation and remaining gaps. Run `node scripts/export.js` for an empty, isolated static preview. The working preview retains the four fictional listings. Work is paused at the local preview. No release, public deployment or Project 2 integration occurred.
