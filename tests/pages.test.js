@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { generate } = require('../scripts/pages');
-const records = require('../data/demo.json');
+const records = [...require('../data/demo.json'), ...require('../data/sources.json')];
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replaceAll('\r\n', '\n');
 const home = read('index.html');
 const tool = { ...records[0], demo: false };
@@ -22,6 +22,7 @@ test('static output is current and readable without scripts', () => {
         assert.match(checked, /<h3>APA 7<\/h3>.*<h3>IEEE<\/h3>/s);
       }
       assert.doesNotMatch(checked.replace(enhancement, ''), /<script|example\.invalid/);
+      if (records.some(t => t.status === 'retired' && file === t.id.toLowerCase() + '/index.html')) continue;
       assert.ok([home, read('graveyard.html')].some(page => page.includes('href="' + file + '"')));
     }
   }

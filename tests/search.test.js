@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { searchData } = require('../scripts/pages');
 const { search } = require('../js/search');
-const records = require('../data/demo.json');
+const records = [...require('../data/demo.json'), ...require('../data/sources.json').filter(t => t.status !== 'retired')];
 const data = searchData(records);
 const catalog = JSON.parse(data.slice(data.indexOf('{'), data.lastIndexOf('}') + 1));
 const names = query => search(catalog, query).direct.map(t => t.name);

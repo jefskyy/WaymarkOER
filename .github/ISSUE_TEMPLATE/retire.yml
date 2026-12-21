@@ -1,0 +1,7 @@
+name: "Retire a tool"
+description: "Request confirmation through the author contact already on file."
+title: "[Retirement] "
+body:
+  - {"type":"markdown","attributes":{"value":"Requests are public. Leave out private contact details. A curator must confirm through the existing author address before approval."}}
+  - {"type":"input","id":"waymark","attributes":{"label":"Waymark ID","description":"Copy the permanent ID, for example WM-000001."},"validations":{"required":true}}
+  - {"type":"dropdown","id":"withdraw","attributes":{"label":"Permanent withdrawal","description":"The citation and permanent page remain. Public contact and discovery entries are removed.","options":["I request permanent retirement"],"multiple":false},"validations":{"required":true}}

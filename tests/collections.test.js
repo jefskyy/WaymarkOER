@@ -38,7 +38,8 @@ test('collection boundaries and permanent IDs survive simulated recovery', () =>
         'https://creativecommons.org/licenses/by-nc/4.0/',
         'https://creativecommons.org/licenses/by-nc/4.0/legalcode.en',
         'https://polyformproject.org/licenses/noncommercial/1.0.0'
-      ] : [];
+      ] : file === 'index.html' ? ['submit', 'update', 'retire'].map(key =>
+        'https://github.com/jefskyy/WaymarkOER/issues/new?template=' + key + '.yml') : [];
       for (const [, attribute, url] of html.matchAll(/(href|src)="((?:https?:|mailto:)[^"]*)"/gi)) {
         assert.ok(attribute === 'href' && permitted.includes(url), file + ' references ' + url);
       }

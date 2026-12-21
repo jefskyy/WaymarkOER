@@ -248,13 +248,18 @@ function searchData(records) {
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const records = previewRecords();
+  const records = [...previewRecords(), ...require('./curate').approvedRecords(require('../data/sources.json'), reviews)];
   const pages = generate(home, records);
   pages.set('js/search-data.js', searchData(records));
+  write(pages);
+}
+
+function write(pages) {
+  const root = path.resolve(__dirname, '..');
   for (const [file, html] of pages) {
     const dest = path.join(root, file);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, html);
   }
 }
-module.exports = { generate, searchData };
+module.exports = { generate, searchData, write };

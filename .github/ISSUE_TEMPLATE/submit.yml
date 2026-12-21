@@ -1,0 +1,21 @@
+name: "Submit a new tool"
+description: "Request human review of a freely available teaching resource."
+title: "[Submission] "
+body:
+  - {"type":"markdown","attributes":{"value":"GitHub issues are public. Your address appears on the listing and in the Graveyard. Issues and Git history can retain it after removal. A curator must approve each request."}}
+  - {"type":"input","id":"url","attributes":{"label":"Public HTTPS URL","description":"Use any external host with free access and no login."},"validations":{"required":true}}
+  - {"type":"dropdown","id":"format","attributes":{"label":"Resource format","description":"HTML tools need embedded LearningResource JSON-LD with name and description.","options":["HTML","PDF","Other non-code resource"],"multiple":false},"validations":{"required":true}}
+  - {"type":"input","id":"author","attributes":{"label":"Author","description":"Give the public credit line."},"validations":{"required":true}}
+  - {"type":"input","id":"institution","attributes":{"label":"Institution","description":"Faculty from all institutions may contribute."},"validations":{"required":true}}
+  - {"type":"input","id":"contact","attributes":{"label":"Public author contact","description":"Use an institutional email or a personal address only if it is your primary contact."},"validations":{"required":true}}
+  - {"type":"dropdown","id":"consent","attributes":{"label":"Contact consent","description":"You can request an update when your affiliation changes.","options":["I consent to public display of this address"],"multiple":false},"validations":{"required":true}}
+  - {"type":"input","id":"course","attributes":{"label":"Course","description":"Optional course name or number."},"validations":{"required":false}}
+  - {"type":"input","id":"outcome","attributes":{"label":"Primary learning outcome","description":"Describe one thing learners will be able to do in plain language."},"validations":{"required":true}}
+  - {"type":"dropdown","id":"disciplines","attributes":{"label":"Disciplines","description":"Choose all that apply.","options":["Civil Engineering","Mechanical Engineering","Chemical Engineering","Biomedical Engineering","Electrical and Computer Engineering"],"multiple":true},"validations":{"required":true}}
+  - {"type":"dropdown","id":"topic","attributes":{"label":"Topic","description":"Choose an approved subject or Create a new topic. Select is incomplete.","options":["Select","Create a new topic","Fluid Dynamics","Heat Transfer","Statics","Strength of Materials"],"multiple":false},"validations":{"required":true}}
+  - {"type":"input","id":"proposal","attributes":{"label":"If you are creating a new topic, write in here.","description":"A name is required for a new topic. A curator reviews suggestions before adding them."},"validations":{"required":false}}
+  - {"type":"input","id":"content","attributes":{"label":"Content license","description":"Identify the noncommercial terms and where to verify them."},"validations":{"required":true}}
+  - {"type":"input","id":"code","attributes":{"label":"Code license","description":"Identify the noncommercial terms for code or enter None if there is no code."},"validations":{"required":true}}
+  - {"type":"input","id":"citation","attributes":{"label":"Preferred citation","description":"Give the credit and reference as you want them to appear."},"validations":{"required":true}}
+  - {"type":"input","id":"name","attributes":{"label":"Resource title","description":"Complete only for non-code resources"},"validations":{"required":false}}
+  - {"type":"input","id":"description","attributes":{"label":"Resource description","description":"Complete only for non-code resources"},"validations":{"required":false}}
