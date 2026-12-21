@@ -48,4 +48,3 @@ class Checks(unittest.TestCase):
                     'https://169.254.169.254', 'https://10.0.0.1', 'https://[::ffff:7f00:1]']:
             for result in [self.run_check([], url), self.run_check([(302, url, b'')])]:
                 self.assertIn('public', result)
-
