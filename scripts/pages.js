@@ -1,7 +1,8 @@
+const { report } = require('./report');
 const { citations } = require('./citations');
 const { assessment, rubric } = require('./assessment');
 const reviews = require('../data/reviews.json');
-const { previewRecords } = require('./collections');
+const { previewRecords, publicContact } = require('./collections');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -16,7 +17,7 @@ function card(tool, subjects, standalone, review) {
   const t = Object.fromEntries(Object.entries(tool).map(([k,v]) => [k, escape(v)]));
   const heading = standalone ? 'h1' : 'h2';
   function action(label, url, style) {
-    if (!url || tool.status === 'archived') return '';
+    if (!url || tool.status !== 'active') return '';
     if (tool.demo) {
       if (standalone) return '';
       return `<button hidden type="button" class="${style}">${label}</button>`;
@@ -35,14 +36,14 @@ function card(tool, subjects, standalone, review) {
       <code>${t.id}</code>
       ${display.badges}
     </div>
-    ${tool.status === 'archived' ? '<strong class="archived">Archived link · Graveyard</strong>' : ''}
+    ${tool.status === 'archived' ? '<strong class="archived">Archived link · Graveyard</strong>' : tool.status === 'retired' ? '<strong>Retired</strong>' : ''}
     <${heading}>${t.name}</${heading}>
     <p class="subjects">${subjects}</p>
     <p>${t.description}</p>
     <div class="outcome"><strong>Learning outcome</strong><div>${t.outcome}</div></div>
     ${actions ? `<div class="actions">${actions}</div>` : ''}
     <div class="details">
-      ${tool.status === 'archived' && t.contact ? `<div>Author contact: ${t.contact}</div>` : ''}
+      ${tool.status === 'archived' && publicContact(tool) ? `<div>Author contact: ${t.contact}</div>` : ''}
       <strong>${t.author} · ${t.institution}</strong>
       <div>${t.code ? 'Code: ' + t.code + ' | ' : ''}Content: ${t.content}</div>
       <div>${tool.status === 'archived' ? 'Last verified' : 'Link verified'}: ${t.verified} · ${display.date}</div>
@@ -66,15 +67,10 @@ function generate(home, records, assessments = reviews) {
     if (!/^WM-[0-9]{6}$/.test(tool.id)) throw Error('Invalid ID: ' + tool.id);
     const file = tool.id.toLowerCase() + '/index.html';
     if (pages.has(file)) throw Error('Duplicate ID: ' + tool.id);
+    const retired = tool.status === 'retired';
     const inGraveyard = tool.status === 'archived';
     const branches = inGraveyard ? archived : active;
     const pairs = resolveSubjects(tool);
-    for (const [i, { discipline, topic }] of pairs.entries()) {
-      if (!branches.has(discipline)) branches.set(discipline, new Map());
-      const topics = branches.get(discipline);
-      if (!topics.has(topic)) topics.set(topic, []);
-      topics.get(topic).push({ tool, file, disciplineId: tool.subjects[i].discipline, topicId: tool.subjects[i].topic });
-    }
     const subjects = pairs
       .map(({ topic, discipline }) => escape(topic + ' in ' + discipline))
       .join('<br>');
@@ -95,12 +91,20 @@ function generate(home, records, assessments = reviews) {
     ${card(tool, subjects, true, review)}
     ${inGraveyard ? '<a href="../graveyard.html">Browse the Graveyard</a>' : '<a href="../sitemap.html">Browse the resource index</a>'}
     ${tool.demo ? '<p class="preview-note">Fictional example. No external tool or source files are available.</p>' : ''}
+    ${report(tool, escape)}
     ${citations(tool, escape)}
   </main>
   ${footer}
 </body>
 </html>
 `);
+    if (retired) continue;
+    for (const [i, { discipline, topic }] of pairs.entries()) {
+      if (!branches.has(discipline)) branches.set(discipline, new Map());
+      const topics = branches.get(discipline);
+      if (!topics.has(topic)) topics.set(topic, []);
+      topics.get(topic).push({ tool, file, disciplineId: tool.subjects[i].discipline, topicId: tool.subjects[i].topic });
+    }
     (inGraveyard ? archivedCards : links).push(`<div class="selection">${card(tool, subjects, false, review)}
       <a class="permalink" href="${file}">View permanent page →</a></div>`);
   }
@@ -229,7 +233,7 @@ function resourceIndex(branches, header, footer, inGraveyard) {
 
 function searchData(records) {
   const { topics, concepts } = require('../data/topics.json');
-  const tools = records.map(tool => {
+  const tools = records.filter(tool => tool.status !== 'retired').map(tool => {
     const { id, name, status, aliases = [], course, author, institution, description, outcome } = tool;
     return { id, name, status, aliases, course, author, institution, description, outcome,
       subjects: resolveSubjects(tool) };

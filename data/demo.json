@@ -27,6 +27,8 @@
     "content": "CC BY-NC 4.0",
     "verified": "2026-12-19",
     "live_url": "https://example.invalid/teapot",
+    "contactApproved": true,
+    "contact": "demo-1@example.invalid",
     "source_url": "https://example.invalid/teapot/source",
     "demo": true,
     "status": "active"
@@ -55,6 +57,7 @@
     "live_url": "https://example.invalid/demo-2",
     "demo": true,
     "status": "active",
+    "contactApproved": true,
     "contact": "demo-2@example.invalid"
   },
   {
@@ -81,6 +84,7 @@
     "live_url": "https://example.invalid/demo-3",
     "demo": true,
     "status": "archived",
+    "contactApproved": true,
     "contact": "demo-3@example.invalid"
   },
   {
@@ -107,6 +111,7 @@
     "live_url": "https://example.invalid/demo-4",
     "demo": true,
     "status": "archived",
+    "contactApproved": true,
     "contact": "demo-4@example.invalid"
   }
 ]

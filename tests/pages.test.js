@@ -14,7 +14,8 @@ test('static output is current and readable without scripts', () => {
     assert.equal(read(file), html);
     if (file !== 'index.html' && file !== 'graveyard-map.html') {
       const archived = records.find(t => t.status === "archived" && file === t.id.toLowerCase() + "/index.html");
-      const checked = archived ? html.replace("Author contact: " + archived.contact, "") : html;
+      const publicPage = html.replace(/<details class="link-report">[\s\S]*?<\/details>/, '');
+      const checked = archived ? publicPage.replace("Author contact: " + archived.contact, "") : publicPage;
       const enhancement = '<script defer src="../js/citations.js"></script>';
       if (file.startsWith('wm-')) {
         assert.ok(checked.includes(enhancement));
@@ -26,11 +27,10 @@ test('static output is current and readable without scripts', () => {
   }
 });
 test('moving a resource updates its destination and citation URLs', () => {
-  const first = generate(home, [tool]).get(address);
-  const moved = generate(home, [{ ...tool, live_url: 'https://example.org/new' }]).get(address);
-  const updated = first.replace('href="' + tool.live_url + '"', 'href="https://example.org/new"')
-    .replaceAll(tool.live_url + '</p>', 'https://example.org/new</p>');
-  assert.equal(updated, moved);
+  const original = { ...tool, live_url: 'https://example.org/old' };
+  const first = generate(home, [original]).get(address);
+  const moved = generate(home, [{ ...original, live_url: 'https://example.org/new' }]).get(address);
+  assert.equal(first.replaceAll(original.live_url, 'https://example.org/new'), moved);
   assert.ok(moved.includes('href="' + tool.source_url + '"'));
 });
 test('reject duplicate and malformed IDs before writing', () => {

@@ -13,7 +13,7 @@ test('only synthetic fixtures enter the preview', () => {
 });
 
 test('production export, link checks and email exclude demos even with a lost flag', () => {
-  const control = { id: 'WM-000001', demo: false, live_url: 'https://example.org', contact: 'test@example.org' };
+  const control = { id: 'WM-000001', demo: false, status: 'active', contactApproved: true, live_url: 'https://example.org', contact: 'test@example.org' };
   const inputs = productionInputs([...demos, ...demos.map(t => ({ ...t, demo: false })), control]);
   assert.deepEqual(inputs.exportRecords, [control]);
   assert.deepEqual(inputs.linkChecks, [{ id: control.id, url: control.live_url }]);

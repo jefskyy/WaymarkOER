@@ -43,3 +43,11 @@ Each permanent page includes APA 7 and IEEE references in its HTML. JavaScript a
 Review the citation fields in [data/demo.json](data/demo.json) alongside the tool record. Keep creators in credit order. Use family and initials for a person or organization for a group. The display author is the fallback. Supply year, version, type, publisher and DOI only when known. Store the DOI as `doi`. The generator uses the original tool URL when the DOI is missing and omits fictional preview URLs. Archived references retain their text.
 
 Keep an author’s supplied wording in `citation.preferred`. It appears first, separately from the generated styles. Verify the generated references with the creator before publication. Adjust the IEEE reference number to match the order in your document.
+
+## Reporting a broken link
+
+On an active or archived permanent page, expand the broken link report. The fictional preview lets you edit a sample message locally. It never opens an email app.
+
+For a real listing, a curator must verify the public address in `contact` and set `contactApproved` to `true`. Clear approval when the address changes. The email link opens a draft in the reader’s mail app. The copyable fields below it are a separate fallback for readers who compose messages manually. A report never changes listing status.
+
+Retired tools keep their permanent pages and citations. The generator omits their contact details, report controls and discovery entries.

@@ -333,3 +333,15 @@ html:has(.tool-panel[open]) { overflow: hidden; scrollbar-gutter: stable }
 .licensing blockquote p:first-child { margin-top: 0 }
 .licensing blockquote p:last-child { margin-bottom: 0 }
 .licensing .license-note { border-color: var(--orange); background: #fff8ef }
+
+.link-report { border-top: 1px solid var(--line); padding-block: .5rem }
+.link-report summary { padding-block: .7rem; cursor: pointer; font-weight: 700; color: var(--blue) }
+.link-report p { font-size: 1rem; margin: .5rem 0; max-width: none }
+.link-report label { display: block; font-weight: 600; margin-top: .9rem }
+.link-report input, .link-report textarea {
+  display: block; width: 100%; min-width: 0; margin-top: .25rem; padding: .65rem;
+  border: 1px solid var(--blue); border-radius: 6px; font-weight: 400;
+  font-family: inherit; font-size: 1rem; line-height: 1.5; color: var(--brown); background: white;
+}
+.link-report textarea { resize: vertical }
+.link-report :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px }
