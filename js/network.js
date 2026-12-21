@@ -1,8 +1,30 @@
-(() => {
+function discoveryOrders(disciplines) {
+  const topics = new Map();
+  for (const discipline of disciplines) {
+    for (const { id, label, children } of discipline.children) {
+      if (!topics.has(id)) topics.set(id, { id, label, children: [] });
+      topics.get(id).children.push({ id: discipline.id, label: discipline.label, children });
+    }
+  }
+  return {
+    discipline: disciplines,
+    topic: [...topics.values()].sort((a, b) => a.label.localeCompare(b.label, 'en'))
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { discoveryOrders };
+
+if (typeof document !== 'undefined') initializeNetwork();
+
+function initializeNetwork() {
   const container = document.getElementById('network');
   if (!container || !window.cytoscape) return;
 
-  const root = { id: 'engineering', label: 'Engineering', children: JSON.parse(container.dataset.branches) };
+  const disciplines = JSON.parse(container.dataset.branches);
+  const orders = discoveryOrders(disciplines);
+  const picker = container.querySelector('.map-order');
+  let order;
+  const root = { id: 'engineering', label: 'Engineering' };
   const stage = container.querySelector('.map-stage');
   const choices = stage.querySelector('.choices');
   const trail = container.querySelector('.map-bar span');
@@ -14,19 +36,18 @@
     if (!stage.clientWidth) return;
     const current = path.at(-1);
     const count = current.children.length;
-    const narrow = stage.clientWidth < 490;
-    const radius = Math.max(124, count * 32);
-    const height = count <= 2 && !narrow ? 176 : radius * 2 + 104;
-    stage.style.height = height + 'px';
+    const size = stage.clientWidth;
+    const scale = Math.min(1.15, Math.max(.83, size / 410));
+    const radius = size / 2 - 44 * scale;
     if (!graph) {
       graph = cytoscape({
         container: stage.querySelector('.graph'),
         layout: { name: 'preset', fit: false }, userPanningEnabled: false,
         userZoomingEnabled: false, autoungrabify: true, autounselectify: true,
         style: [
-          { selector: 'node', style: { width: 136, height: 78, shape: 'round-rectangle',
+          { selector: 'node', style: { width: 132, height: 60, shape: 'round-rectangle',
             'background-color': '#FFFFFF', 'border-color': '#386B66', 'border-width': 2 } },
-          { selector: '#center', style: { shape: 'ellipse', width: 116, height: 116,
+          { selector: '#center', style: { shape: 'ellipse', width: 126, height: 100,
             'background-color': '#394C39', 'border-color': '#394C39' } },
           { selector: 'edge', style: { width: 3, 'line-color': '#386B66' } }
         ]
@@ -35,11 +56,11 @@
     graph.resize();
     const nodes = [{ data: { id: 'center' }, position: { x: 0, y: 0 } }];
     current.children.forEach((child, i) => {
-      const angle = (narrow || count > 2 ? -Math.PI / 2 : Math.PI) + i * 2 * Math.PI / count;
-      const direction = count === 1 ? -1 : 1;
+      const start = count === 1 ? Math.PI / 2 : -Math.PI / 2 - (count === 2 ? .48 : 0);
+      const angle = start + i * 2 * Math.PI / count;
       nodes.push({ data: { id: child.id }, position: {
-        x: direction * Math.cos(angle) * Math.max(185, radius),
-        y: direction * Math.sin(angle) * radius
+        x: Math.cos(angle) * (size / 2 - 76 * scale) / scale,
+        y: Math.sin(angle) * radius / scale
       } });
     });
     graph.batch(() => {
@@ -47,9 +68,8 @@
       graph.add(nodes);
       graph.add(current.children.map(child => ({ data: { source: 'center', target: child.id } })));
     });
-    graph.zoom(Math.min(1.1, (stage.clientWidth - 24) / (narrow && count <= 2 ? 140 : 2 * Math.max(185, radius) + 140),
-      (height - 20) / (count <= 2 && !narrow ? 116 : radius * 2 + 80)));
-    graph.pan({ x: stage.clientWidth / 2, y: height / 2 });
+    graph.zoom(scale);
+    graph.pan({ x: size / 2, y: size / 2 });
     // Native controls cover the canvas nodes, including their keyboard focus targets.
     nodes.forEach(({ data }, i) => {
       const node = graph.getElementById(data.id);
@@ -63,6 +83,9 @@
 
   function show(ids, focus) {
     const previous = path;
+    order = history.state?.mapOrder === 'topic' ? 'topic' : 'discipline';
+    root.children = orders[order];
+    picker.querySelector(`[value="${order}"]`).checked = true;
     path = [root];
     for (const id of ids) {
       const child = path.at(-1).children.find(item => item.id === id);
@@ -76,12 +99,18 @@
     center.textContent = current.label;
     choices.replaceChildren(center);
     for (const child of current.children) {
-      const control = document.createElement(child.file ? 'a' : 'button');
+      const control = document.createElement('button');
       control.textContent = child.label;
-      if (child.file) control.href = child.file;
-      else control.onclick = () => {
+      if (child.file) {
+        control.setAttribute('aria-haspopup', 'dialog');
+        control.onclick = () => {
+          const panel = document.getElementById('details-' + child.id);
+          panel.showModal();
+          panel.scrollTop = 0;
+        };
+      } else control.onclick = () => {
         const route = [...path.slice(1), child].map(item => item.id);
-        history.pushState({ mapPath: route }, '');
+        history.pushState({ mapOrder: order, mapPath: route }, '');
         show(route, true);
       };
       choices.append(control);
@@ -95,20 +124,53 @@
     }
   }
 
+  choices.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const buttons = [...choices.querySelectorAll('button')];
+    buttons[(buttons.indexOf(event.target) + step + buttons.length) % buttons.length].focus();
+  });
+
+  // Keep the generated cards readable inline when scripting is unavailable.
+  for (const card of document.querySelectorAll('.selection')) {
+    const panel = document.createElement('dialog');
+    panel.className = 'tool-panel';
+    panel.id = 'details-' + card.querySelector('code').textContent;
+    const title = card.querySelector('h2');
+    title.id = panel.id + '-title';
+    panel.setAttribute('aria-labelledby', title.id);
+    const close = document.createElement('button');
+    close.className = 'close-panel';
+    close.textContent = 'Close ×';
+    close.onclick = () => panel.close();
+    card.replaceWith(panel);
+    panel.append(close, card);
+  }
+
+  picker.addEventListener('change', event => {
+    history.pushState({ mapOrder: event.target.value, mapPath: [] }, '');
+    show([], false);
+  });
+
   back.onclick = () => history.back();
   window.addEventListener('popstate', () => {
+    document.querySelector('.tool-panel[open]')?.close();
     const ids = history.state?.mapPath ?? [];
-    if (ids.length === path.length - 1 && ids.every((id, i) => path[i + 1].id === id)) return;
+    const nextOrder = history.state?.mapOrder ?? 'discipline';
+    if (nextOrder === order && ids.length === path.length - 1 && ids.every((id, i) => path[i + 1].id === id)) return;
     show(ids, true);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && path.length > 1 && stage.clientWidth &&
+    if (event.key === 'Escape' && !event.repeat && path.length > 1 && stage.clientWidth &&
         !document.querySelector('dialog[open]')) {
       event.preventDefault();
       history.back();
     }
   });
   container.hidden = false;
+  document.querySelector('.map-help').hidden = false;
   show(history.state?.mapPath ?? [], false);
   new ResizeObserver(layout).observe(stage);
-})();
+}

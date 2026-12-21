@@ -118,7 +118,7 @@ footer p { max-width: 88ch; margin: 0 }
 .archived::before { content: "×"; display: inline-block; text-align: center; width: 1.5rem; margin-right: .5rem; background: #4B5563; color: white; border-radius: 1rem 1rem 0 0 }
 
 #network {
-  margin-bottom: 1.5rem;
+  margin: 1rem 0;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: radial-gradient(circle, var(--line) 1px, transparent 1px) center / 16px 16px;
@@ -142,7 +142,7 @@ footer p { max-width: 88ch; margin: 0 }
   padding: .55rem .75rem;
   border-radius: .5rem;
 }
-.map-stage { position: relative }
+.map-stage { position: relative; aspect-ratio: 1 }
 .graph { position: absolute; inset: 0; pointer-events: none }
 .choices > * {
   position: absolute;
@@ -160,3 +160,87 @@ footer p { max-width: 88ch; margin: 0 }
 }
 .choices > span { color: white }
 .choices > :is(button, a):hover { background: var(--line); text-decoration: underline }
+
+#map:has(#network:not([hidden])) { max-width: clamp(20rem, 58svh, 34rem) }
+.map-stage::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 1px dashed rgba(56,107,102,.35);
+}
+#network .map-bar { min-height: 4rem }
+.map-help { font-size: .88rem; margin: .5rem 0 1.25rem }
+.tool-panel {
+  padding: 1rem;
+  width: min(42vw, 35rem);
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto 3vw auto auto;
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+.tool-panel .tool-card { box-shadow: none }
+.tool-panel .permalink { margin-bottom: 0 }
+.close-panel {
+  display: block;
+  margin: 0 0 .75rem auto;
+  padding: .55rem .9rem;
+  background: var(--green);
+  color: white;
+  border-radius: .5rem;
+}
+html:has(.tool-panel[open]) { overflow: hidden; scrollbar-gutter: stable }
+@media (min-width: 68rem) {
+  #map:has(.tool-panel[open]) { transform: translateX(-22vw) }
+}
+@media (max-width: 67.999rem) {
+  .tool-panel {
+    margin: auto auto 0;
+    width: min(100%, 40rem);
+    border-radius: 1rem 1rem 0 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 35rem) {
+  .tool-panel { padding-inline: .75rem }
+  .tool-panel .tool-card { padding: 1rem }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tool-panel[open] { animation: rise .18s ease-out }
+  @keyframes rise { from { transform: translateY(2rem); opacity: 0 } }
+}
+
+.map-order {
+  margin: 0;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  padding: .75rem 1rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  background: var(--paper);
+  color: var(--green);
+  font-size: .9rem;
+  font-weight: 600;
+}
+.map-order legend { float: left; padding: 0; margin-right: .5rem }
+.map-order label {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .55rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: white;
+  cursor: pointer;
+}
+.map-order input { margin: 0; accent-color: var(--green) }
+.map-order label:has(:checked) { background: var(--green); color: white }
+.map-order label:has(:focus-visible) { outline: 3px solid var(--orange); outline-offset: 2px }
+.map-order + .map-bar { border-radius: 0 }
+@media (max-width: 28rem) {
+  .map-order legend { width: 100% }
+  .map-order label { flex: 1; justify-content: center }
+}
