@@ -18,6 +18,10 @@
     "description": "Move a suspended teapot along a truss and observe how the load shifts between the two supports.",
     "outcome": "Calculate the reactions supporting a suspended teapot.",
     "author": "Dr. Jane Doe",
+    "citation": {
+      "creators": [{ "family": "Doe", "initials": "J." }],
+      "type": "Computer software"
+    },
     "institution": "Kettle College",
     "code": "PolyForm Noncommercial 1.0.0",
     "content": "CC BY-NC 4.0",
@@ -40,6 +44,10 @@
     "description": "Change the diameter of a pancake and compare cooling curves for equal amounts of batter.",
     "outcome": "Predict how surface area affects the cooling rate of a pancake.",
     "author": "Dr. Maple Stack",
+    "citation": {
+      "creators": [{ "family": "Stack", "initials": "M." }],
+      "type": "Computer software"
+    },
     "institution": "Kettle College",
     "code": "PolyForm Noncommercial 1.0.0",
     "content": "CC BY-NC 4.0",
@@ -62,6 +70,10 @@
     "description": "Adjust the flow of bubbles through a miniature turbine and read the shaft speed and torque.",
     "outcome": "Estimate the power supplied by a stream of bubbles.",
     "author": "Dr. Suds Brook",
+    "citation": {
+      "creators": [{ "family": "Brook", "initials": "S." }],
+      "type": "Computer software"
+    },
     "institution": "Kettle College",
     "code": "PolyForm Noncommercial 1.0.0",
     "content": "CC BY-NC 4.0",
@@ -84,6 +96,10 @@
     "description": "Apply a load to a candy bridge and compare the forces in its members.",
     "outcome": "Identify which bridge members carry compression.",
     "author": "Dr. Graham Puff",
+    "citation": {
+      "creators": [{ "family": "Puff", "initials": "G." }],
+      "type": "Computer software"
+    },
     "institution": "Kettle College",
     "code": "PolyForm Noncommercial 1.0.0",
     "content": "CC BY-NC 4.0",

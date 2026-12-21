@@ -35,3 +35,11 @@ Future production exports, link checks and email jobs should use the correspondi
 Open [Search](index.html#search) to find active and archived tools. Submit an exact ID such as WM-900003 to open its permanent page. Try CIV 201 or Kettle Truss to find Teapot Truss. Each result also links to the first applicable discipline and topic on its collection’s map.
 
 Edit tool aliases and course text in data/demo.json. Maintain concept spellings and broader topic references in data/topics.json. Run `node scripts/pages.js` to regenerate pages and js/search-data.js. Search runs locally in the browser. With scripts disabled, use Find in the active or archived HTML index.
+
+## Citations
+
+Each permanent page includes APA 7 and IEEE references in its HTML. JavaScript adds a style selector and a plain-text copy button. If the clipboard is unavailable, the page selects the reference for manual copying.
+
+Review the citation fields in [data/demo.json](data/demo.json) alongside the tool record. Keep creators in credit order. Use family and initials for a person or organization for a group. The display author is the fallback. Supply year, version, type, publisher and DOI only when known. Store the DOI as `doi`. The generator uses the original tool URL when the DOI is missing and omits fictional preview URLs. Archived references retain their text.
+
+Keep an author’s supplied wording in `citation.preferred`. It appears first, separately from the generated styles. Verify the generated references with the creator before publication. Adjust the IEEE reference number to match the order in your document.

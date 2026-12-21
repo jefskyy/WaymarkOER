@@ -1,3 +1,4 @@
+const { citations } = require('./citations');
 const { assessment, rubric } = require('./assessment');
 const reviews = require('../data/reviews.json');
 const { previewRecords } = require('./collections');
@@ -84,6 +85,7 @@ function generate(home, records, assessments = reviews) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escape(tool.name)} · ${tool.id} · WaymarkOER</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <script defer src="../js/citations.js"></script>
 </head>
 <body class="resource">
   <a class="skip" href="#main">Skip to content</a>
@@ -93,6 +95,7 @@ function generate(home, records, assessments = reviews) {
     ${card(tool, subjects, true, review)}
     ${inGraveyard ? '<a href="../graveyard.html">Browse the Graveyard</a>' : '<a href="../sitemap.html">Browse the resource index</a>'}
     ${tool.demo ? '<p class="preview-note">Fictional example. No external tool or source files are available.</p>' : ''}
+    ${citations(tool, escape)}
   </main>
   ${footer}
 </body>

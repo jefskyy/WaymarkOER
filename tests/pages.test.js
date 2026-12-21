@@ -15,15 +15,23 @@ test('static output is current and readable without scripts', () => {
     if (file !== 'index.html' && file !== 'graveyard-map.html') {
       const archived = records.find(t => t.status === "archived" && file === t.id.toLowerCase() + "/index.html");
       const checked = archived ? html.replace("Author contact: " + archived.contact, "") : html;
-      assert.doesNotMatch(checked, /<script|example\.invalid/);
+      const enhancement = '<script defer src="../js/citations.js"></script>';
+      if (file.startsWith('wm-')) {
+        assert.ok(checked.includes(enhancement));
+        assert.match(checked, /<h3>APA 7<\/h3>.*<h3>IEEE<\/h3>/s);
+      }
+      assert.doesNotMatch(checked.replace(enhancement, ''), /<script|example\.invalid/);
       assert.ok([home, read('graveyard.html')].some(page => page.includes('href="' + file + '"')));
     }
   }
 });
-test('moving a resource changes its destination only', () => {
+test('moving a resource updates its destination and citation URLs', () => {
   const first = generate(home, [tool]).get(address);
   const moved = generate(home, [{ ...tool, live_url: 'https://example.org/new' }]).get(address);
-  assert.equal(first.replace(tool.live_url, 'https://example.org/new'), moved);
+  const updated = first.replace('href="' + tool.live_url + '"', 'href="https://example.org/new"')
+    .replaceAll(tool.live_url + '</p>', 'https://example.org/new</p>');
+  assert.equal(updated, moved);
+  assert.ok(moved.includes('href="' + tool.source_url + '"'));
 });
 test('reject duplicate and malformed IDs before writing', () => {
   assert.throws(() => generate(home, [tool, tool]), /Duplicate ID/);
@@ -40,7 +48,7 @@ test('multiple records, optional fields and text escaping', () => {
 
 test('one Teapot Truss card per view describes both Statics paths', () => {
   for (const [file, html] of generate(home, [records[0]])) {
-    if (file === 'rubric.html' || file === 'sitemap.html' || file.startsWith('graveyard')) continue;
+    if (file !== 'index.html' && !file.startsWith('wm-')) continue;
     assert.equal(html.match(/<article class="tool-card">/g)?.length, 1);
     assert.match(html, />Teapot Truss<\/h[12]>/);
     assert.match(html, /Statics in Civil Engineering<br>Statics in Mechanical Engineering/);
@@ -53,7 +61,7 @@ test('a tool lists only its selected pairs, even for shared topics', () => {
     { discipline: 'mechanical', topic: 'heat-transfer' }
   ];
   for (const [file, html] of generate(home, [{ ...tool, subjects }])) {
-    if (file === 'rubric.html' || file === 'sitemap.html' || file.startsWith('graveyard')) continue;
+    if (file !== 'index.html' && !file.startsWith('wm-')) continue;
     assert.match(html, /Statics in Civil Engineering<br>Heat Transfer in Mechanical Engineering/);
     assert.doesNotMatch(html, /Statics in Mechanical|Heat Transfer in Civil/);
   }
