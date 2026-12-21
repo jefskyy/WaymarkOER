@@ -68,3 +68,9 @@ Milestones group work. Only explicit blockers control sequencing. The ready-for-
 GitHub lists Tickets 1–18 as completed. Local main includes all 18 implementations. At closeout, GitHub main was at 0cb7e04 (Ticket 13). The five later implementation commits and this documentation update remain local. See the [verification record](handoffs/18.md).
 
 Ticket 19 is the first item for v0.4.0. Its only blocker, Ticket 1, is complete. Recheck live dependencies when resuming. Do not send email or test delivery, including from previews. Inspect generated text and inert local fixtures only.
+
+## v0.4.0 closeout
+
+GitHub lists [#19](https://github.com/jefskyy/WaymarkOER/issues/19), [#20](https://github.com/jefskyy/WaymarkOER/issues/20), [#21](https://github.com/jefskyy/WaymarkOER/issues/21), [#22](https://github.com/jefskyy/WaymarkOER/issues/22), [#23](https://github.com/jefskyy/WaymarkOER/issues/23) and [#24](https://github.com/jefskyy/WaymarkOER/issues/24) as completed. The [merge into main](https://github.com/jefskyy/WaymarkOER/commit/e88639b59bc7370edc4c06da1561dd0e4234fb86) preserves the reviewed branch at 52a2127. The [main build](https://github.com/jefskyy/WaymarkOER/actions/runs/50896142698) passed regeneration, 54 Node tests, six Python tests and 28 Chrome checks. See the [verification record](handoffs/24.md).
+
+Tickets 25 and 29 now have all prerequisites complete. Pause on main. When authorized to begin v0.5.0, recheck [Ticket 25](https://github.com/jefskyy/WaymarkOER/issues/25) first. Use simulated responses only. Do not send email or test sending it.
