@@ -37,7 +37,8 @@ test('multiple records, optional fields and text escaping', () => {
 });
 
 test('one Teapot Truss card per view describes both Statics paths', () => {
-  for (const html of generate(home, [records[0]]).values()) {
+  for (const [file, html] of generate(home, [records[0]])) {
+    if (file === 'sitemap.html') continue;
     assert.equal(html.match(/<article class="tool-card">/g)?.length, 1);
     assert.match(html, />Teapot Truss<\/h[12]>/);
     assert.match(html, /Statics in Civil Engineering<br>Statics in Mechanical Engineering/);
@@ -49,7 +50,8 @@ test('a tool lists only its selected pairs, even for shared topics', () => {
     { discipline: 'civil', topic: 'statics' },
     { discipline: 'mechanical', topic: 'heat-transfer' }
   ];
-  for (const html of generate(home, [{ ...tool, subjects }]).values()) {
+  for (const [file, html] of generate(home, [{ ...tool, subjects }])) {
+    if (file === 'sitemap.html') continue;
     assert.match(html, /Statics in Civil Engineering<br>Heat Transfer in Mechanical Engineering/);
     assert.doesNotMatch(html, /Statics in Mechanical|Heat Transfer in Civil/);
   }
@@ -63,4 +65,19 @@ test('reject missing, unknown, unapproved and repeated subjects', () => {
   assert.throws(() => build([{ ...civil, discipline: 'unknown' }]), /Unknown discipline/);
   assert.throws(() => build([{ ...civil, topic: 'heat-transfer' }]), /Unapproved pair/);
   assert.throws(() => build([civil, civil]), /Duplicate pair/);
+});
+
+test('both Statics branches link to the same page and empty branches disappear', () => {
+  const index = generate(home, [tool]).get('sitemap.html');
+  assert.deepEqual(index.match(/<h[23]>.*?<\/h[23]>/g), [
+    '<h2>Civil Engineering</h2>', '<h3>Statics</h3>',
+    '<h2>Mechanical Engineering</h2>', '<h3>Statics</h3>'
+  ]);
+  const link = `<a href="${address}">Teapot Truss</a>`;
+  for (const branch of index.split('<h3>Statics</h3>').slice(1)) {
+    assert.equal(branch.split(link).length, 2);
+  }
+  const empty = generate(home, []).get('sitemap.html');
+  assert.doesNotMatch(empty, /<h[23]>|<ul>/);
+  assert.match(empty, /No tools/);
 });
