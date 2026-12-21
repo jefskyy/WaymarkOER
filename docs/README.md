@@ -4,6 +4,8 @@
 
 These decisions supersede conflicting passages in the drafts below.
 
+- Home opens directly on the Cytoscape map, with no separate landing illustration. Use the supplied cairn in the shared header. Until the network is available, Home previews the selected tool card.
+
 - WaymarkOER hosts the index and review workflow. Projects 2 and 3 represent externally hosted tools. Faculty from every institution submit through the same GitHub form.
 - Each tool has a permanent ID in the form `WM-000001`. See [the decision on tool identity](adr/0001-tool-identity.md).
 - Record institution, course information when supplied, one primary learning outcome and applicable disciplines. The tool itself explains any secondary outcomes.
