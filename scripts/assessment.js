@@ -1,0 +1,98 @@
+const { criteria, assess } = require('./reviews');
+
+const groups = {
+  listed: 'Listed', classroom: 'Classroom Ready', adoptable: 'Adoptable OER', access: 'Access Verified'
+};
+const labels = {
+  https: 'The tool uses HTTPS.',
+  freeWithoutLogin: 'Anyone can use the tool for free without signing in.',
+  clearOutcome: 'The learning outcome is clear.',
+  publicContact: 'The author provides public contact information.',
+  licenses: 'The reviewer verified the applicable content and code licenses.',
+  noTrackingOrAds: 'The tool has no invasive tracking or ads.',
+  proofread: 'A person proofread the material.',
+  statedOutcome: 'The page states the learning objective.',
+  reset: 'Interactive simulations have an obvious reset control.',
+  guidingQuestions: 'Brief instructions include two or three guiding questions.',
+  screenFit: 'The tool works on standard laptop and projector screens.',
+  adaptable: 'Visible licenses allow adaptation.',
+  creditAndDate: 'The page credits the author and shows the last update date.',
+  editableSource: 'A working source link provides editable files.',
+  dependencies: 'The tool avoids fragile plugins and dependencies.',
+  keyboard: 'All controls work by keyboard.',
+  contrastAndCues: 'Contrast is readable and color cues have a second cue.',
+  namesAndUpdates: 'Controls have accessible names and screen readers announce changing values.',
+  motionAndFlashing: 'The tool avoids rapid flashing and lets users pause or reset continuous motion.'
+};
+
+const descriptions = {
+  classroom: 'Classroom Ready badge: Ready to use in class today. Includes a clear learning objective, a reset button, and brief notes or guiding questions so another instructor can adopt it without guesswork.',
+  adoptable: 'Adoptable OER badge: Our highest standard for open teaching tools. Meets all Classroom Ready standards, includes an open license for legal sharing, and provides editable source files so other faculty can adapt or customize it for their own courses.',
+  access: 'Access Verified badge: Built for all learners. Checked for keyboard-only navigation, readable color contrast, and screen-reader labels—so students can use this tool with assistive technology and no login required.',
+  archived: 'This resource was unavailable at its last monthly check. You can contact the author below to ask about access.'
+};
+
+function icon(key, prefix) {
+  const text = descriptions[key];
+  return `<img class="badge" src="${prefix}assets/${key}.png" width="32" height="32" alt="${text}" title="${text}">`;
+}
+
+function assessment(review, archived, standalone) {
+  const { date, quality, accessVerified } = assess(review);
+  const prefix = standalone ? '../' : '';
+  const earned = Object.keys(groups).filter(key =>
+    key === 'access' ? accessVerified : key !== 'listed' && groups[key] === quality);
+  const icons = [...earned];
+  if (archived) icons.push('archived');
+  const badges = icons.map(key => icon(key, prefix)).join('');
+  const results = Object.entries(criteria).map(([group, keys]) => {
+    const items = keys.map(key => {
+      const value = review?.findings?.[key];
+      const result = ['Pass', 'Needs Attention', 'Not Applicable'].includes(value) ? value : 'Not recorded';
+      return `<li>${labels[key]} <strong>${result}</strong></li>`;
+    });
+    return `<div class="review-group"><strong>${groups[group]}</strong><ul>${items.join('')}</ul></div>`;
+  });
+  const summary = [quality, accessVerified && groups.access].filter(Boolean).join(' · ');
+  const details = date ? `<details class="assessment">
+        <summary>Review checklist${summary ? ' · ' + summary : ''}</summary>
+        ${results.join('\n        ')}
+      </details>` : '';
+  return {
+    badges: badges ? `<span class="badges">${badges}</span>` : '',
+    date: date ? `Reviewed: <time datetime="${date}">${date}</time> (Human)` : 'No dated human review',
+    details: `${details}<a class="rubric-link" href="${prefix}rubric.html">View review rubric</a>`
+  };
+}
+
+function rubric(header, footer) {
+  const sections = Object.entries(criteria).map(([key, items]) =>
+    `<h2>${key === 'listed' ? '' : icon(key, '')}${groups[key]}</h2>
+    <ul>${items.map(item => `<li>${labels[item]}</li>`).join('')}</ul>`).join('\n    ');
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool review rubric · WaymarkOER</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="resource directory">
+  <a class="skip" href="#main">Skip to content</a>
+  ${header}
+  <main id="main" class="wrap rubric" tabindex="-1">
+    <h1>Tool review rubric</h1>
+    <p>A human reviewer records Pass, Needs Attention or Not Applicable for each check. Every applicable check must pass, with at least one Pass per group. An unrecorded result leaves that group incomplete.</p>
+    <p>Listed tools have no quality icon. Classroom Ready requires Listed, and Adoptable OER requires both earlier groups. Only the highest quality badge appears. Reviewers assess Access Verified separately.</p>
+    ${sections}
+    <h2>${icon('archived', '')}Archived link</h2>
+    <p>The tool was unavailable at its last monthly check. Its Graveyard entry keeps the earlier review and the author’s public contact information.</p>
+    <a href="sitemap.html">Browse the resource index</a> · <a href="graveyard.html">Browse the Graveyard</a>
+  </main>
+  ${footer}
+</body>
+</html>
+`;
+}
+
+module.exports = { assessment, rubric };

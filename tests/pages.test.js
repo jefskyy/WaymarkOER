@@ -40,7 +40,7 @@ test('multiple records, optional fields and text escaping', () => {
 
 test('one Teapot Truss card per view describes both Statics paths', () => {
   for (const [file, html] of generate(home, [records[0]])) {
-    if (file === 'sitemap.html' || file.startsWith('graveyard')) continue;
+    if (file === 'rubric.html' || file === 'sitemap.html' || file.startsWith('graveyard')) continue;
     assert.equal(html.match(/<article class="tool-card">/g)?.length, 1);
     assert.match(html, />Teapot Truss<\/h[12]>/);
     assert.match(html, /Statics in Civil Engineering<br>Statics in Mechanical Engineering/);
@@ -53,7 +53,7 @@ test('a tool lists only its selected pairs, even for shared topics', () => {
     { discipline: 'mechanical', topic: 'heat-transfer' }
   ];
   for (const [file, html] of generate(home, [{ ...tool, subjects }])) {
-    if (file === 'sitemap.html' || file.startsWith('graveyard')) continue;
+    if (file === 'rubric.html' || file === 'sitemap.html' || file.startsWith('graveyard')) continue;
     assert.match(html, /Statics in Civil Engineering<br>Heat Transfer in Mechanical Engineering/);
     assert.doesNotMatch(html, /Statics in Mechanical|Heat Transfer in Civil/);
   }

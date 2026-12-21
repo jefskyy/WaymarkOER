@@ -92,13 +92,25 @@ async function checkMap(page, map, order, tools, touch) {
       assert.equal(await panel.evaluate(el => getComputedStyle(el).animationName), 'none');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (touch) {
+        await panel.locator('summary').tap();
+      } else {
+        await visibleFocus(page, '.close-panel');
+        for (let i = 0; i < 5 && !await panel.locator('summary:focus').count(); i++) await press('Tab');
+        await visibleFocus(page, '.tool-panel[open] summary');
+        await press('Enter');
+      }
+      await panel.locator('details[open] li').first().waitFor();
+      assert.equal(await panel.locator('.rubric-link').getAttribute('href'), 'rubric.html');
+      assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+      if (touch) {
         await panel.locator('.close-panel').tap();
         await page.locator('.map-bar button').tap();
         await page.waitForFunction(label => document.querySelector('.map-bar span').textContent.endsWith(label), route[0]);
         await page.locator('.map-bar button').tap();
         await page.locator('.map-bar button').waitFor({ state: 'hidden' });
       } else {
-        await visibleFocus(page, '.close-panel');
+        await press('Tab');
+        await visibleFocus(page, '.tool-panel[open] .rubric-link');
         for (const label of [...route].reverse()) {
           await press('Escape');
           await visibleFocus(page, '.choices button');

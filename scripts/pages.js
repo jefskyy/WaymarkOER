@@ -1,4 +1,4 @@
-const { assess } = require('./reviews');
+const { assessment, rubric } = require('./assessment');
 const reviews = require('../data/reviews.json');
 const { previewRecords } = require('./collections');
 const fs = require('node:fs');
@@ -11,7 +11,7 @@ function escape(value) {
 
 const { resolveSubjects } = require('./topics');
 
-function card(tool, subjects, standalone) {
+function card(tool, subjects, standalone, review) {
   const t = Object.fromEntries(Object.entries(tool).map(([k,v]) => [k, escape(v)]));
   const heading = standalone ? 'h1' : 'h2';
   function action(label, url, style) {
@@ -27,12 +27,12 @@ function card(tool, subjects, standalone) {
     action('Navigate to tool', tool.live_url, 'button'),
     action('View Source / Remix', tool.source_url, 'secondary')
   ].join('');
-  const badge = 'Classroom Ready badge: Ready to use in class today. Includes a clear learning objective, a reset button, and brief notes or guiding questions so another instructor can adopt it without guesswork.';
+  const display = assessment(review, tool.status === 'archived', standalone);
   return `<article class="tool-card">
     <div class="card-top">
       <span class="media">${t.media}</span>
       <code>${t.id}</code>
-      ${tool.badge === 'Classroom Ready' ? `<span class="badge" role="img" title="${badge}" aria-label="${badge}">✓</span>` : ''}
+      ${display.badges}
     </div>
     ${tool.status === 'archived' ? '<strong class="archived">Archived link · Graveyard</strong>' : ''}
     <${heading}>${t.name}</${heading}>
@@ -44,7 +44,8 @@ function card(tool, subjects, standalone) {
       ${tool.status === 'archived' && t.contact ? `<div>Author contact: ${t.contact}</div>` : ''}
       <strong>${t.author} · ${t.institution}</strong>
       <div>${t.code ? 'Code: ' + t.code + ' | ' : ''}Content: ${t.content}</div>
-      <div>${tool.status === 'archived' ? 'Last verified' : 'Link verified'}: ${t.verified} · ${tool.reviewed ? `Reviewed: ${t.reviewed} (Human)` : 'No dated human review'}</div>
+      <div>${tool.status === 'archived' ? 'Last verified' : 'Link verified'}: ${t.verified} · ${display.date}</div>
+      ${display.details}
     </div>
   </article>`.replace(/ +$/gm, '');
 }
@@ -59,9 +60,8 @@ function generate(home, records, assessments = reviews) {
   const footer = home.match(/<footer>[\s\S]*?<\/footer>/)[0];
   const links = [];
   const archivedCards = [];
-  for (const record of records) {
-    const result = assess(assessments[record.id]);
-    const tool = { ...record, reviewed: result.date, badge: result.quality };
+  for (const tool of records) {
+    const review = assessments[tool.id];
     if (!/^WM-[0-9]{6}$/.test(tool.id)) throw Error('Invalid ID: ' + tool.id);
     const file = tool.id.toLowerCase() + '/index.html';
     if (pages.has(file)) throw Error('Duplicate ID: ' + tool.id);
@@ -90,7 +90,7 @@ function generate(home, records, assessments = reviews) {
   ${header}
   <main id="main" class="wrap" tabindex="-1">
     ${inGraveyard ? '<a href="../graveyard-map.html">← Graveyard map</a>' : '<a href="../index.html#home">← Engineering map</a>'}
-    ${card(tool, subjects, true)}
+    ${card(tool, subjects, true, review)}
     ${inGraveyard ? '<a href="../graveyard.html">Browse the Graveyard</a>' : '<a href="../sitemap.html">Browse the resource index</a>'}
     ${tool.demo ? '<p class="preview-note">Fictional example. No external tool or source files are available.</p>' : ''}
   </main>
@@ -98,7 +98,7 @@ function generate(home, records, assessments = reviews) {
 </body>
 </html>
 `);
-    (inGraveyard ? archivedCards : links).push(`<div class="selection">${card(tool, subjects, false)}
+    (inGraveyard ? archivedCards : links).push(`<div class="selection">${card(tool, subjects, false, review)}
       <a class="permalink" href="${file}">View permanent page →</a></div>`);
   }
   const region = /<!-- selection:start -->[\s\S]*?<!-- selection:end -->/;
@@ -106,6 +106,7 @@ function generate(home, records, assessments = reviews) {
   pages.set('index.html', home.replace(region, () =>
     '<!-- selection:start -->\n' + network(active, false) + '\n' + links.join('\n') + '\n<!-- selection:end -->'));
   const indexHeader = shared.replaceAll('href="#', 'href="index.html#');
+  pages.set('rubric.html', rubric(indexHeader, footer));
   pages.set('sitemap.html', resourceIndex(active, indexHeader, footer, false));
   pages.set('graveyard.html', resourceIndex(archived, indexHeader, footer, true));
   pages.set('graveyard-map.html', `<!doctype html>
