@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WaymarkOER · Engineering education</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/vendor/cytoscape.min.js"></script>
+  <script defer src="js/network.js"></script>
   <script defer src="js/tool-card.js"></script>
 </head>
 <body>
@@ -32,10 +34,14 @@
     <div id="home" tabindex="-1">
       <div id="map">
         <h1>Engineering map</h1>
-        <p class="preview-note">These teaching tools are fictional. The interactive map is in development.</p>
+        <p class="preview-note">Disciplines with active tools in this fictional collection.</p>
         <a class="browse" href="sitemap.html">Browse tools by discipline and topic →</a>
         <a class="browse" href="graveyard.html">Graveyard →</a>
         <!-- selection:start -->
+<div id="network" hidden data-branches="[{&quot;id&quot;:&quot;civil&quot;,&quot;label&quot;:&quot;Civil Engineering&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;statics&quot;,&quot;label&quot;:&quot;Statics&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;WM-900001&quot;,&quot;label&quot;:&quot;Teapot Truss&quot;,&quot;file&quot;:&quot;wm-900001/index.html&quot;}]}]},{&quot;id&quot;:&quot;mechanical&quot;,&quot;label&quot;:&quot;Mechanical Engineering&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;heat-transfer&quot;,&quot;label&quot;:&quot;Heat Transfer&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;WM-900002&quot;,&quot;label&quot;:&quot;Pancake Radiator&quot;,&quot;file&quot;:&quot;wm-900002/index.html&quot;}]},{&quot;id&quot;:&quot;statics&quot;,&quot;label&quot;:&quot;Statics&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;WM-900001&quot;,&quot;label&quot;:&quot;Teapot Truss&quot;,&quot;file&quot;:&quot;wm-900001/index.html&quot;}]}]}]">
+      <div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
+      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>
+    </div>
 <div class="selection"><article class="tool-card">
     <div class="card-top">
       <span class="media">HTML/JS Simulation</span>
