@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { isPreview } = require('./collections');
+const { isPreview, publicContact } = require('./collections');
 
 const offsets = [2, 720, 1440, 2160]; // minutes from the first failure
 const monthNumber = month => Number(month.slice(0, 4)) * 12 + Number(month.slice(5));
@@ -16,7 +16,7 @@ function current(tool, history) {
 }
 
 function classify(tool, event) {
-  if (['blocked', 'outage'].includes(event.error) || [401, 403, 429].includes(event.status)) return 'blocked';
+  if ((event.error && event.error !== 'timeout') || [401, 403, 429].includes(event.status)) return 'blocked';
   if (event.error === 'timeout' || [404, 410, 500, 502, 503, 504].includes(event.status)) return 'failure';
   if (event.status === 200 && event.finalUrl === tool.live_url &&
       (event.resourceId ? event.resourceId === tool.id : event.title === tool.name)) return 'match';
@@ -47,19 +47,23 @@ function observe(tool, history, event) {
   if (month?.due && at < month.due) return false;
   if (month?.outcome && !(month.outcome === 'failed' && result === 'match')) return false;
 
-  const run = entry.cycles[cycle] ??= { observations: [], failures: 0 };
+  if (!month && previous) {
+    const prior = entry.cycles[previous].reminder;
+    if (prior?.state === 'pending') prior.state = 'superseded';
+  }
+  const run = entry.cycles[cycle] ??= { url: tool.live_url, observations: [], failures: 0 };
+  if (run.url !== tool.live_url) return false;
   history[tool.id] = entry;
   entry.latest = cycle;
   entry.lastCheck = at;
-  run.observations.push({ at, result, status: event.status, error: event.error });
+  run.observations.push({ at, result, status: Number.isInteger(event.status) ? event.status : undefined,
+    error: ['blocked', 'timeout', 'outage'].includes(event.error) ? event.error : undefined });
   if (result === 'match') {
     run.outcome = 'healthy';
     delete run.due;
     entry.lastSuccess = at;
     entry.streak = 0;
-    for (const prior of Object.values(entry.cycles)) {
-      if (prior.reminder?.state === 'pending') prior.reminder.state = 'cancelled';
-    }
+    resolvePending(entry, 'recovered');
     delete entry.firstFailure;
   } else if (result === 'failure') {
     run.started ??= at;
@@ -70,12 +74,20 @@ function observe(tool, history, event) {
       delete run.due;
       run.outcome = 'failed';
       run.confirmed = at;
-      const consecutive = previous && entry.lastFailed &&
+      const consecutive = entry.streak > 0 && entry.lastFailed &&
         monthNumber(cycle) === monthNumber(entry.lastFailed) + 1;
       entry.streak = consecutive ? entry.streak + 1 : 1;
       if (entry.streak === 1) entry.firstFailure = run.started;
       entry.lastFailed = cycle;
-      if (require('./collections').publicContact(tool)) {
+      if (entry.streak === 3 && !followUps([tool], history).length) {
+        run.followUp = {
+          reference: 'local/' + tool.id + '/' + cycle,
+          state: 'open', created: at,
+          title: 'Confirm continued availability of ' + tool.id,
+          body: 'Three consecutive monthly checks failed. Confirm the next step with the author through the existing contact. Keep the listing archived unless recovery or withdrawal is confirmed.'
+        };
+      }
+      if (publicContact(tool)) {
         run.reminder = { key: tool.id + '/' + cycle, state: 'pending', created: at };
       }
     }
@@ -84,6 +96,25 @@ function observe(tool, history, event) {
     run.due = new Date(time + 120000).toISOString();
   }
   return true;
+}
+
+function resolvePending(entry, reason) {
+  for (const run of Object.values(entry.cycles)) {
+    if (run.reminder?.state === 'pending') run.reminder.state = 'cancelled';
+    if (run.followUp?.state === 'open') run.followUp.state = reason;
+    if (run.due) {
+      delete run.due;
+      run.outcome = 'cancelled';
+    }
+  }
+}
+
+function followUps(records, history) {
+  return records.flatMap(tool => {
+    const entry = current(tool, history);
+    return entry ? Object.values(entry.cycles).map(run => run.followUp)
+      .filter(item => item?.state === 'open') : [];
+  });
 }
 
 function publicRecords(records, history = require('../data/link-history.json')) {
@@ -114,7 +145,7 @@ function save(history, file = path.join(__dirname, '../data/link-history.json'))
   fs.renameSync(file + '.tmp', file);
 }
 
-module.exports = { observe, schedule, save, current, publicRecords };
+module.exports = { observe, schedule, save, current, publicRecords, resolvePending, followUps };
 
 if (require.main === module) {
   const records = require('../data/sources.json');
@@ -128,6 +159,5 @@ if (require.main === module) {
     require('./pages').write(output);
   }
   const { previews } = require('./reminders');
-  console.log(JSON.stringify({ schedule: schedule(records, history), reminders: previews(records, history) }, null, 2));
+  console.log(JSON.stringify({ schedule: schedule(records, history), reminders: previews(records, history), followUps: followUps(records, history) }, null, 2));
 }
-

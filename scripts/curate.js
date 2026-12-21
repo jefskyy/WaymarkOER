@@ -50,13 +50,13 @@ function allocate(records) {
 }
 
 function curate(state, decision) {
-  const { records, reviews } = structuredClone(state);
+  const { records, reviews, history = {} } = structuredClone(state);
   const { issue, body, review } = decision;
   if (!Number.isSafeInteger(issue) || issue < 1 || decision.approved !== true) {
     throw Error('Require curator approval and a GitHub issue number');
   }
   const prior = records.find(t => t.issues.includes(issue));
-  if (prior) return { records, reviews, id: prior.id };
+  if (prior) return { records, reviews, history, id: prior.id };
   if (['update', 'retire'].includes(decision.action)) {
     const fields = answers(body, forms[decision.action]);
     const tool = records.find(t => t.id === fields.waymark);
@@ -68,6 +68,7 @@ function curate(state, decision) {
     }
     tool.issues.push(issue);
     if (decision.action === 'retire') {
+      if (history[tool.id]) require('./maintenance').resolvePending(history[tool.id], 'retired');
       tool.status = 'retired';
       delete tool.contact;
       delete tool.contactApproved;
@@ -81,11 +82,20 @@ function curate(state, decision) {
       if (Object.hasOwn(patch, 'contact') && decision.contactConsent !== true) {
         throw Error('Require consent for replacement address');
       }
+      const entry = history[tool.id];
+      if (entry && patch.live_url && patch.live_url !== tool.live_url) {
+        require('./maintenance').resolvePending(entry, 'replaced');
+        entry.url = patch.live_url;
+        entry.streak = 0;
+        delete entry.firstFailure;
+        delete entry.lastSuccess;
+        delete entry.lastFailed;
+      }
       Object.assign(tool, patch, { verified: review?.date });
       validate(tool, review);
       reviews[tool.id] = review;
     }
-    return { records, reviews, id: tool.id };
+    return { records, reviews, history, id: tool.id };
   }
   if (decision.action !== 'submit') throw Error('Unknown request');
   const fields = answers(body);
@@ -107,18 +117,18 @@ function curate(state, decision) {
   validate(tool, review);
   records.push(tool);
   reviews[id] = review;
-  return { records, reviews, id };
+  return { records, reviews, history, id };
 }
 
 module.exports = { curate, approvedRecords };
 
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
-  const state = { records: require('../data/sources.json'), reviews: require('../data/reviews.json') };
+  const state = { history: require('../data/link-history.json'), records: require('../data/sources.json'), reviews: require('../data/reviews.json') };
   const result = curate(state, JSON.parse(fs.readFileSync(process.argv[2], 'utf8')));
   const pages = require('./pages');
-  const output = pages.build(result.records, result.reviews);
-  for (const [key, value] of [['reviews', result.reviews], ['sources', result.records]]) {
+  const output = pages.build(result.records, result.reviews, result.history);
+  for (const [key, value] of [['reviews', result.reviews], ['sources', result.records], ['link-history', result.history]]) {
     const file = path.join(root, 'data', key + '.json');
     const original = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (JSON.stringify(original) === JSON.stringify(value)) continue;

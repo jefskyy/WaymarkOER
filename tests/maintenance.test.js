@@ -107,3 +107,93 @@ test('inert draft data excludes demos, retired and unapproved contacts and suppr
   assert.equal(run.reminder.state, 'cancelled');
   assert.deepEqual(drafts(), []);
 });
+
+const { followUps } = require('../scripts/maintenance');
+const { curate } = require('../scripts/curate');
+test('January through March produces one follow-up, then recovery clears the streak', () => {
+  const h = {};
+  const open = () => followUps([tool], h);
+  for (const cycle of ['2027-01', '2027-02']) {
+    fail(h, cycle);
+    assert.deepEqual(open(), []);
+  }
+  for (const minute of dates) {
+    observe(tool, h, event(minute, '2027-03'));
+    assert.equal(open().length, minute === 2160 ? 1 : 0);
+  }
+  const ref = open()[0].reference;
+  assert.equal(observe(tool, h, event(2200, '2027-03')), false);
+  fail(h, '2027-04');
+  assert.deepEqual(open().map(item => item.reference), [ref]);
+  observe(tool, h, event(2201, '2027-04', healthy));
+  assert.deepEqual(open(), []);
+  checkViews(h, 'active');
+  fail(h, '2027-05');
+  assert.equal(h[tool.id].streak, 1);
+  fail(h, '2027-07');
+  assert.equal(h[tool.id].streak, 1);
+  assert.deepEqual(open(), []);
+});
+
+test('confirmed retirement after escalation is permanent and preserves identity', () => {
+  const h = {};
+  for (const cycle of ['2027-01', '2027-02', '2027-03']) fail(h, cycle);
+  const result = curate({ records: [tool], reviews: {}, history: h }, {
+    issue: 2, action: 'retire', approved: true,
+    body: '### Waymark ID\n\n' + tool.id + '\n\n### Permanent withdrawal\n\nI request permanent retirement',
+    confirmation: { manual: true, issue: 2, address: tool.contact }
+  });
+  assert.equal(result.id, tool.id);
+  assert.equal(result.history[tool.id].cycles['2027-03'].followUp.state, 'retired');
+  assert.deepEqual(followUps(result.records, result.history), []);
+  assert.deepEqual(previews(result.records, result.history), []);
+  assert.equal(observe(result.records[0], result.history, event(0, '2027-04', healthy)), false);
+  const page = generate(home, result.records).get('wm-000001/index.html');
+  assert.match(page, /Retired/);
+  assert.ok(!page.includes(tool.contact));
+  assert.deepEqual(result.records[0].citation, tool.citation);
+});
+
+test('a retry spanning New Year stays in December and a blocked cycle does not extend a streak', () => {
+  const h = {};
+  const start = Date.parse('2026-12-31T23:59:00Z');
+  for (const minute of dates) {
+    const at = new Date(start + minute * 60000).toISOString();
+    assert.ok(observe(tool, h, event(minute, '2026-12', { at })));
+  }
+  assert.equal(h[tool.id].streak, 1);
+  assert.equal(schedule([tool], h)[0].cycle, '2027-01');
+  observe(tool, h, event(2400, '2027-01', { status: 429 }));
+  checkViews(h, 'archived');
+  fail(h, '2027-02');
+  assert.equal(h[tool.id].streak, 1);
+  assert.deepEqual(followUps([tool], h), []);
+});
+
+test('separate CLI processes rebuild the temporary site and leave curator sources untouched', t => {
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'waymark-month-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const name of ['scripts', 'data', 'docs/licensing-body.html', 'index.html']) {
+    fs.cpSync(path.resolve(__dirname, '..', name), path.join(root, name), { recursive: true });
+  }
+  const write = (name, value) => fs.writeFileSync(path.join(root, name), JSON.stringify(value));
+  const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+  const source = { ...tool, citation: { preferred: 'Example reference' } };
+  write('data/sources.json', [source]);
+  write('data/link-history.json', {});
+  write('data/reviews.json', { [tool.id]: { human: true, date: tool.verified,
+    findings: Object.fromEntries(require('../scripts/reviews').criteria.listed.map(k => [k, 'Pass'])) } });
+  function run(observation) {
+    write('observation.json', observation);
+    const output = require('node:child_process').execFileSync(process.execPath,
+      ['scripts/maintenance.js', 'observation.json'], { cwd: root, encoding: 'utf8' });
+    return JSON.parse(output);
+  }
+  for (const minute of dates) run(event(minute));
+  assert.match(read('graveyard.html'), /wm-000001/);
+  assert.doesNotMatch(read('sitemap.html'), /wm-000001/);
+  assert.equal(run(event(2200, undefined, healthy)).reminders.length, 0);
+  assert.match(read('sitemap.html'), /wm-000001/);
+  assert.doesNotMatch(read('graveyard.html'), /wm-000001/);
+  assert.deepEqual(JSON.parse(read('data/sources.json')), [source]);
+});
