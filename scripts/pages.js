@@ -113,7 +113,8 @@ function generate(home, records) {
     ? `<div id="network" hidden data-branches="${escape(JSON.stringify(tree))}">
       <div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
       <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>
-    </div>`
+    </div>
+    <p class="map-help" hidden>Use the arrow keys to move, Enter to select and Esc to go back. Tools in this preview are fictional.</p>`
     : '<p>No active tools are currently listed.</p>';
   const region = /<!-- selection:start -->[\s\S]*?<!-- selection:end -->/;
   if (!region.test(home)) throw Error('Missing selection markers');

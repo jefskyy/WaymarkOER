@@ -83,3 +83,11 @@ test('both Statics branches link to the same page and empty branches disappear',
   assert.doesNotMatch(empty, /<h[23]>|<ul>/);
   assert.match(empty, /No tools/);
 });
+
+test('map cards distinguish external actions from permanent links and demo controls', () => {
+  const external = { ...tool, live_url: 'https://example.org/test-tool' };
+  const html = generate(home, [external]).get('index.html');
+  assert.ok(html.includes('<a class="button" href="https://example.org/test-tool" target="_blank" rel="noopener noreferrer">Navigate to tool</a>'));
+  assert.ok(html.includes('class="permalink" href="' + address + '"'));
+  assert.match(home, /<button hidden type="button" class="button">Navigate to tool/);
+});

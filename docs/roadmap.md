@@ -50,6 +50,12 @@ Milestones group work. Only explicit blockers control sequencing. The ready-for-
 | [#29](https://github.com/jefskyy/WaymarkOER/issues/29) | About and Using Waymark | v0.6.0 | 17, 18, 19 |
 | [#30](https://github.com/jefskyy/WaymarkOER/issues/30) | Validate the v0.6.0 preview | v0.6.0 | 5, 6, 12, 13, 15, 16, 21, 27, 28, 29 |
 
+## Map acceptance checks
+
+- Home opens directly on a square (1:1) Cytoscape canvas at phone, tablet and desktop widths. Keep the path and controls outside the square (#7–8).
+- Arrow keys cycle around the current circle. Enter selects the focused node. Escape dismisses details first, then returns one level at a time (#8, #12). Repeat across both entry points in both collections for #12.
+- Tool selection opens an in-page side panel on wide screens, a bottom sheet on tablets or a full-width sheet on phones (#9). Keep the permanent page as a separate link. Restore focus and map position on dismissal.
+
 ## Handoff checklist
 
 - Start from the latest issue comment, acceptance criteria and native dependencies. Check the working tree and recent Git history for newer work. Verify closed blockers were completed. Mention any mismatch before proceeding.
