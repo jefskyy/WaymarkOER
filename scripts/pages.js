@@ -110,6 +110,26 @@ function generate(home, records, assessments = reviews) {
     '<!-- selection:start -->\n' + network(active, false) + '\n' + links.join('\n') + '\n<!-- selection:end -->'));
   const indexHeader = shared.replaceAll('href="#', 'href="index.html#');
   pages.set('rubric.html', rubric(indexHeader, footer));
+  const guide = fs.readFileSync(path.join(__dirname, '../docs/licensing-body.html'), 'utf8')
+    .replaceAll('\r\n', '\n').trimEnd();
+  pages.set('licensing.html', `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Licensing your teaching tool · WaymarkOER</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="resource directory">
+  <a class="skip" href="#main">Skip to content</a>
+  ${indexHeader}
+  <main id="main" class="wrap licensing" tabindex="-1">
+${guide}
+  </main>
+  ${footer}
+</body>
+</html>
+`);
   pages.set('sitemap.html', resourceIndex(active, indexHeader, footer, false));
   pages.set('graveyard.html', resourceIndex(archived, indexHeader, footer, true));
   pages.set('graveyard-map.html', `<!doctype html>

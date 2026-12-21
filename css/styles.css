@@ -324,3 +324,12 @@ html:has(.tool-panel[open]) { overflow: hidden; scrollbar-gutter: stable }
 .citation h3 { font-size: .9rem; color: var(--blue); margin: 0 0 .4rem }
 .citation p { margin: 0; white-space: pre-wrap; font-size: 1rem; line-height: 1.6 }
 .citations [role="status"] { color: var(--green); margin-top: .5rem }
+
+.licensing p { max-width: none; font-size: 1rem }
+.licensing .label { font-size: .8rem }
+.licensing h2 { scroll-margin-top: 1rem; line-height: 1.25 }
+.licensing h2:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px }
+.licensing blockquote, .license-note { margin: 1.25rem 0; padding: 1rem 1.25rem; background: white; border-left: 4px solid var(--blue) }
+.licensing blockquote p:first-child { margin-top: 0 }
+.licensing blockquote p:last-child { margin-bottom: 0 }
+.licensing .license-note { border-color: var(--orange); background: #fff8ef }

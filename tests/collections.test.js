@@ -33,7 +33,16 @@ test('collection boundaries and permanent IDs survive simulated recovery', () =>
       assert.equal(pages.get(file).includes('Archived link'), !active);
       if (!active) assert.ok(pages.get(file).includes(t.contact));
     }
-    for (const html of pages.values()) assert.doesNotMatch(html, /(?:href|src)="(?:https?:|mailto:)/i);
+    for (const [file, html] of pages) {
+      const permitted = file === 'licensing.html' ? [
+        'https://creativecommons.org/licenses/by-nc/4.0/',
+        'https://creativecommons.org/licenses/by-nc/4.0/legalcode.en',
+        'https://polyformproject.org/licenses/noncommercial/1.0.0'
+      ] : [];
+      for (const [, attribute, url] of html.matchAll(/(href|src)="((?:https?:|mailto:)[^"]*)"/gi)) {
+        assert.ok(attribute === 'href' && permitted.includes(url), file + ' references ' + url);
+      }
+    }
     assert.equal(pages.get('graveyard.html').includes('Fluid Dynamics'), !recovered);
     assert.doesNotMatch(pages.get('graveyard.html'), /Heat Transfer/);
   }
