@@ -8,7 +8,7 @@ The planned GitHub Pages site will offer an interactive map and a searchable lin
 
 To resume work in a new project chat, ask “Pick up ticket N using AGENTS.md” or “Resume the next unblocked ticket.” See the [ticket index and handoff checklist](docs/roadmap.md) and [live GitHub backlog](https://github.com/jefskyy/WaymarkOER/issues). The planned endpoint is a local v0.6.0 preview.
 
-Open [index.html](index.html) locally in a modern browser. The static preview needs no installation, server or build. Use Tab and Enter to visit all five views. Search and submissions are informational previews. See [the project guide](docs/README.md) for upcoming features.
+Open [index.html](index.html) locally in a modern browser. The static preview needs no installation, server or build. Use Tab and Enter to visit all five views. Search runs locally. Submissions remain closed. See [the curator workflow](docs/curation.md) for local verification. See [the project guide](docs/README.md) for upcoming features.
 
 See the [glossary](GLOSSARY.md) for project terminology and [AGENTS.md](AGENTS.md) for working conventions.
 

@@ -1,0 +1,7 @@
+name: "Update a listing"
+description: "Request confirmation through the author contact already on file."
+title: "[Update] "
+body:
+  - {"type":"markdown","attributes":{"value":"Requests are public. Leave out private contact details. A curator must confirm through the existing author address before approval."}}
+  - {"type":"input","id":"waymark","attributes":{"label":"Waymark ID","description":"Copy the permanent ID, for example WM-000001."},"validations":{"required":true}}
+  - {"type":"input","id":"changes","attributes":{"label":"Requested changes","description":"Describe each change. Include any replacement public URL or address and consent to display a new address."},"validations":{"required":true}}

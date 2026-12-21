@@ -47,7 +47,7 @@ function answers(body, form = submission()) {
     const [label, ...lines] = section.split('\n');
     const input = form.body.find(f => f.attributes.label === label.trim());
     if (!input) continue;
-    if (Object.hasOwn(values, input.id)) throw Error('Duplicate field: ' + label);
+    if (Object.hasOwn(values, input.id)) throw Error('Duplicate field: ' + input.attributes.label);
     const value = lines.join('\n').trim();
     values[input.id] = value === '_No response_' ? '' : value;
   }
@@ -65,7 +65,17 @@ function answers(body, form = submission()) {
   return values;
 }
 
-const forms = { submit: submission() };
+function change(retire) {
+  const name = retire ? 'Retire a tool' : 'Update a listing';
+  return { name, description: 'Request confirmation through the author contact already on file.',
+    title: retire ? '[Retirement] ' : '[Update] ', body: [
+      { type: 'markdown', attributes: { value: 'Requests are public. Leave out private contact details. A curator must confirm through the existing author address before approval.' } },
+      field('waymark', 'Waymark ID', 'Copy the permanent ID, for example WM-000001.'),
+      retire ? field('withdraw', 'Permanent withdrawal', 'The citation and permanent page remain. Public contact and discovery entries are removed.', true, ['I request permanent retirement']) :
+        field('changes', 'Requested changes', 'Describe each change. Include any replacement public URL or address and consent to display a new address.')
+    ] };
+}
+const forms = { submit: submission(), update: change(false), retire: change(true) };
 if (require.main === module) {
   for (const [key, form] of Object.entries(forms)) {
     require('node:fs').writeFileSync(__dirname + '/../.github/ISSUE_TEMPLATE/' + key + '.yml', serialize(form));

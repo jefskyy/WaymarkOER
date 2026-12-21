@@ -39,7 +39,10 @@ nav a { padding-block: .65rem; text-decoration: none; color: var(--green); font-
 .permalink { display: inline-block; margin: 1rem 0; font-size: .95rem }
 body:not(:has(section:target)) .skip[href="#home"],
 body:has(#about:target) .skip[href="#about"],
-body:has(:is(#contribute,#submit,#update,#retire):target) .skip[href="#contribute"],
+body:has(#contribute:target) .skip[href="#contribute"],
+body:has(#submit:target) .skip[href="#submit"],
+body:has(#update:target) .skip[href="#update"],
+body:has(#retire:target) .skip[href="#retire"],
 body:has(#search:target) .skip[href="#search"],
 body:has(#using:target) .skip[href="#using"] { display: block }
 nav a:hover, body:not(:has(section:target)) nav [href="#home"],
