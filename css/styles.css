@@ -32,6 +32,11 @@ header { border-bottom: 1px solid var(--line) }
 nav { gap: clamp(1rem, 3vw, 2.6rem); flex-wrap: wrap }
 nav a { padding-block: .65rem; text-decoration: none; color: var(--green); font-size: .95rem }
 .skip { display: none }
+.resource .skip { display: block }
+.resource main { max-width: 38rem; align-content: center; gap: 1rem }
+.resource .tool-card h1 { font-size: 1.75rem; letter-spacing: -.03em; margin: 16px 0 6px }
+.outcome + .details { margin-top: 16px }
+.permalink { display: inline-block; margin: 1rem 0; font-size: .95rem }
 body:not(:has(section:target)) .skip[href="#home"],
 body:has(#about:target) .skip[href="#about"],
 body:has(#contribute:target) .skip[href="#contribute"],

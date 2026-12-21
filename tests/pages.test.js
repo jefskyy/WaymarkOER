@@ -1,0 +1,37 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { generate } = require('../scripts/pages');
+const records = require('../data/demo.json');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replaceAll('\r\n', '\n');
+const home = read('index.html');
+const tool = { ...records[0], demo: false };
+const address = tool.id.toLowerCase() + '/index.html';
+
+test('static output is current and readable without scripts', () => {
+  for (const [file, html] of generate(home, records)) {
+    assert.equal(read(file), html);
+    if (file !== 'index.html') {
+      assert.doesNotMatch(html, /<script|example\.invalid/);
+      assert.ok(home.includes('href="' + file + '"'));
+    }
+  }
+});
+test('moving a resource changes its destination only', () => {
+  const first = generate(home, [tool]).get(address);
+  const moved = generate(home, [{ ...tool, live_url: 'https://example.org/new' }]).get(address);
+  assert.equal(first.replace(tool.live_url, 'https://example.org/new'), moved);
+});
+test('reject duplicate and malformed IDs before writing', () => {
+  assert.throws(() => generate(home, [tool, tool]), /Duplicate ID/);
+  assert.throws(() => generate(home, [{ ...tool, id: '../' }]), /Invalid ID/);
+});
+test('multiple records, optional fields and text escaping', () => {
+  const second = { ...tool, id: 'WM-900002', name: '<Test>', source_url: null, badge: null };
+  const pages = generate(home, [tool, second]);
+  const html = pages.get('wm-900002/index.html');
+  assert.match(html, /&lt;Test&gt;/);
+  assert.doesNotMatch(html, /View Source|class="badge"/);
+  assert.match(pages.get(address), /View Source/);
+});
