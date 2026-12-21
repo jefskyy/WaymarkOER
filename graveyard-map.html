@@ -31,18 +31,18 @@
       <div class="collections" role="group" aria-label="Collection">
       <a href="index.html">Active</a><strong>Graveyard</strong>
     </div>
+    <a class="index-link" href="graveyard.html">Browse the archived index →</a>
     <div id="network" hidden data-branches="[{&quot;id&quot;:&quot;civil&quot;,&quot;label&quot;:&quot;Civil Engineering&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;statics&quot;,&quot;label&quot;:&quot;Statics&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;WM-900004&quot;,&quot;label&quot;:&quot;Marshmallow Bridge&quot;,&quot;file&quot;:&quot;wm-900004/index.html&quot;}]}]},{&quot;id&quot;:&quot;mechanical&quot;,&quot;label&quot;:&quot;Mechanical Engineering&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;fluid-dynamics&quot;,&quot;label&quot;:&quot;Fluid Dynamics&quot;,&quot;children&quot;:[{&quot;id&quot;:&quot;WM-900003&quot;,&quot;label&quot;:&quot;Bubble Bath Turbine&quot;,&quot;file&quot;:&quot;wm-900003/index.html&quot;}]}]}]">
       <fieldset class="map-order">
         <legend>Start with</legend>
         <label><input type="radio" name="order" value="discipline" checked> Discipline</label>
         <label><input type="radio" name="order" value="topic"> Topic</label>
       </fieldset>
-      <div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
-      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>
+      <div class="map-bar"><button type="button" hidden>← Back</button><span id="map-path" aria-live="polite" aria-atomic="true"></span></div>
+      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices" role="group" aria-labelledby="map-path" aria-describedby="map-help"></div></div>
     </div>
 
-    <p class="map-help" hidden>Use the arrow keys to move, Enter to select and Esc to go back. Tools in this preview are fictional.</p>
-      <a class="browse" href="graveyard.html">Browse the archived index →</a>
+    <p id="map-help" class="map-help" hidden>Use the arrow keys to move, Enter to select and Esc to go back. Tools in this preview are fictional.</p>
       <div class="selection"><article class="tool-card">
     <div class="card-top">
       <span class="media">HTML/JS Simulation</span>

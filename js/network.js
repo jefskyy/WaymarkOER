@@ -85,6 +85,11 @@ function initializeNetwork() {
     });
   }
 
+  function focusNode(node) {
+    node.focus({ preventScroll: true });
+    node.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }
+
   function show(ids, focus) {
     const previous = path;
     order = history.state?.mapOrder ?? defaultOrder;
@@ -130,7 +135,7 @@ function initializeNetwork() {
       const restored = current.children.indexOf(previous[path.length]);
       const target = choices.children[Math.max(0, restored) + 1];
       // Fragment history can focus #home after popstate returns.
-      requestAnimationFrame(() => target.focus({ preventScroll: true }));
+      requestAnimationFrame(() => focusNode(target));
     }
   }
 
@@ -140,7 +145,7 @@ function initializeNetwork() {
     if (!step) return;
     event.preventDefault();
     const buttons = [...choices.querySelectorAll('button')];
-    buttons[(buttons.indexOf(event.target) + step + buttons.length) % buttons.length].focus();
+    focusNode(buttons[(buttons.indexOf(event.target) + step + buttons.length) % buttons.length]);
   });
 
   // Keep the generated cards readable inline when scripting is unavailable.

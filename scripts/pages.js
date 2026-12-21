@@ -121,7 +121,6 @@ function generate(home, records) {
     <div id="map">
       <h1>Graveyard map</h1>
       ${network(archived, true)}
-      <a class="browse" href="graveyard.html">Browse the archived index →</a>
       ${archivedCards.join('\n')}
     </div>
   </main>
@@ -147,18 +146,19 @@ function network(branches, inGraveyard) {
         ? '<a href="index.html">Active</a><strong>Graveyard</strong>'
         : '<strong>Active</strong><a href="graveyard-map.html">Graveyard</a>'}
     </div>
+    <a class="index-link" href="${inGraveyard ? 'graveyard.html' : 'sitemap.html'}">${inGraveyard ? 'Browse the archived index' : 'Browse the active index'} →</a>
     <div id="network" hidden data-branches="${escape(JSON.stringify(tree))}">
       <fieldset class="map-order">
         <legend>Start with</legend>
         <label><input type="radio" name="order" value="discipline" checked> Discipline</label>
         <label><input type="radio" name="order" value="topic"> Topic</label>
       </fieldset>
-      ${tree.length ? `<div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
-      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>`
+      ${tree.length ? `<div class="map-bar"><button type="button" hidden>← Back</button><span id="map-path" aria-live="polite" aria-atomic="true"></span></div>
+      <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices" role="group" aria-labelledby="map-path" aria-describedby="map-help"></div></div>`
         : ''}
     </div>
 ${tree.length ? '' : `<p class="empty">No ${inGraveyard ? 'archived' : 'active'} tools are currently listed.</p>`}
-    <p class="map-help" hidden>Use the arrow keys to move, Enter to select and Esc to go back. Tools in this preview are fictional.</p>`;
+    <p id="map-help" class="map-help" hidden>Use the arrow keys to move, Enter to select and Esc to go back. Tools in this preview are fictional.</p>`;
 }
 
 function resourceIndex(branches, header, footer, inGraveyard) {
