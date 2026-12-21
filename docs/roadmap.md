@@ -82,3 +82,7 @@ GitHub lists Tickets 25–29 as completed. [Merge 6bda826](https://github.com/je
 See [monthly maintenance](maintenance.md) and the [visitor guide handoff](handoffs/29.md). Follow-ups remain local simulations. Reminder checks used inert text and stored states. No email was sent or tested. No release or deployment occurred.
 
 Pause on main. [Ticket 30](https://github.com/jefskyy/WaymarkOER/issues/30) is open with all ten native blockers completed. Recheck its criteria and dependencies when authorized to start the local preview validation.
+
+## v0.6.0 local preview
+
+[Ticket 30 readiness report](handoffs/30.md) records local results, export isolation and remaining gaps. Run `node scripts/export.js` for an empty, isolated static preview. The working preview retains the four fictional listings. Pause for owner review at the end of the roadmap.
