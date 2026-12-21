@@ -40,3 +40,11 @@ The blue shield with a white accessibility figure (#1D4ED8) may appear alone or 
 The charcoal tombstone with a light gray X (#4B5563) appears in the Graveyard and on archived pages. Preserve public contact and notify the author after the first confirmed failure. Alert the maintainer only after the third consecutive failed month.
 
 Use the approved descriptions in section 5 of the project specification for quality and accessibility icons in both alt and title text. For the revised archive policy use “This resource was unavailable at its last monthly check. You can contact the author below to ask about access.”
+
+## Recording a review
+
+Curators record findings by Waymark ID in [data/reviews.json](../data/reviews.json). The four preview entries are fictional. Set `human` to `true` only for a human assessment and enter its calendar date as `YYYY-MM-DD`. Use the [checklist keys](../scripts/reviews.js) under `findings`. The Listed group includes the required human proofreading check.
+
+Record Pass, Needs Attention or Not Applicable for each item. Use Not Applicable only when the criterion does not apply, such as a reset control for a static document. Leave untested items unanswered. A group needs at least one Pass. Missing or unrecognized findings and Needs Attention prevent that group from qualifying. Quality tiers build on one another. Access Verified is evaluated separately.
+
+Run `node --test tests/reviews.test.js` to check eligibility rules and `node scripts/pages.js` to refresh the preview. Eligibility leaves approval with the curator.

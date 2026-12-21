@@ -1,0 +1,58 @@
+{
+  "WM-900001": {
+    "date": "2026-12-19",
+    "human": true,
+    "findings": {
+      "https": "Pass",
+      "freeWithoutLogin": "Pass",
+      "clearOutcome": "Pass",
+      "publicContact": "Pass",
+      "licenses": "Pass",
+      "noTrackingOrAds": "Pass",
+      "proofread": "Pass",
+      "statedOutcome": "Pass",
+      "reset": "Pass",
+      "guidingQuestions": "Pass",
+      "screenFit": "Pass"
+    }
+  },
+  "WM-900002": {
+    "date": "2026-12-19",
+    "human": true,
+    "findings": {
+      "https": "Pass",
+      "freeWithoutLogin": "Pass",
+      "clearOutcome": "Pass",
+      "publicContact": "Pass",
+      "licenses": "Pass",
+      "noTrackingOrAds": "Pass",
+      "proofread": "Pass"
+    }
+  },
+  "WM-900003": {
+    "date": "2026-12-19",
+    "human": true,
+    "findings": {
+      "https": "Pass",
+      "freeWithoutLogin": "Pass",
+      "clearOutcome": "Pass",
+      "publicContact": "Pass",
+      "licenses": "Pass",
+      "noTrackingOrAds": "Pass",
+      "proofread": "Pass"
+    }
+  },
+  "WM-900004": {
+    "date": "2026-12-19",
+    "human": true,
+    "findings": {
+      "https": "Pass",
+      "freeWithoutLogin": "Pass",
+      "clearOutcome": "Pass",
+      "publicContact": "Pass",
+      "licenses": "Pass",
+      "noTrackingOrAds": "Pass",
+      "proofread": "Pass"
+    }
+  }
+}

@@ -1,3 +1,5 @@
+const { assess } = require('./reviews');
+const reviews = require('../data/reviews.json');
 const { previewRecords } = require('./collections');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -42,12 +44,12 @@ function card(tool, subjects, standalone) {
       ${tool.status === 'archived' && t.contact ? `<div>Author contact: ${t.contact}</div>` : ''}
       <strong>${t.author} · ${t.institution}</strong>
       <div>${t.code ? 'Code: ' + t.code + ' | ' : ''}Content: ${t.content}</div>
-      <div>${tool.status === 'archived' ? 'Last verified' : 'Link verified'}: ${t.verified} · Reviewed: ${t.reviewed} (Human)</div>
+      <div>${tool.status === 'archived' ? 'Last verified' : 'Link verified'}: ${t.verified} · ${tool.reviewed ? `Reviewed: ${t.reviewed} (Human)` : 'No dated human review'}</div>
     </div>
   </article>`.replace(/ +$/gm, '');
 }
 
-function generate(home, records) {
+function generate(home, records, assessments = reviews) {
   const pages = new Map();
   const active = new Map();
   const archived = new Map();
@@ -57,7 +59,9 @@ function generate(home, records) {
   const footer = home.match(/<footer>[\s\S]*?<\/footer>/)[0];
   const links = [];
   const archivedCards = [];
-  for (const tool of records) {
+  for (const record of records) {
+    const result = assess(assessments[record.id]);
+    const tool = { ...record, reviewed: result.date, badge: result.quality };
     if (!/^WM-[0-9]{6}$/.test(tool.id)) throw Error('Invalid ID: ' + tool.id);
     const file = tool.id.toLowerCase() + '/index.html';
     if (pages.has(file)) throw Error('Duplicate ID: ' + tool.id);

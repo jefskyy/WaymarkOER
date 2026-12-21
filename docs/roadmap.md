@@ -62,3 +62,7 @@ Milestones group work. Only explicit blockers control sequencing. The ready-for-
 - When pausing, leave a handoff on the issue when authorized, or in a local Markdown note under docs/handoffs/ named for the issue number. Record branch, commit or uncommitted paths, completed checks and results, remaining criteria, blockers and the next concrete step. Keep local-only material out of public comments.
 - When finishing, link verification evidence and the implementing commit or pull request. Close only after the criteria are met and work is integrated. Check which tickets are newly unblocked. Do not infer permission to publish or merge from this checklist.
 - Keep personal guides local and excluded from site output. Earlier commits retain copies. Keep all unpublished Project 2 materials private until the owner approves integration.
+
+## Local completion record
+
+The owner confirmed human verification for Tickets 3 through 13. Treat those tickets as closed for local sequencing. Their commits are on main from 84fd5b5 through 0cb7e04. Ticket 2 passed its card checks and Ticket 14 passed its assessment checks. See [the verification record](handoffs/14.md). GitHub still lists Tickets 2 through 14 as open. Issue updates returned HTTP 403.
