@@ -102,3 +102,17 @@ footer p { max-width: 88ch; margin: 0 }
   nav { gap: 0 1.3rem }
   h1 { max-width: 16ch; font-size: clamp(2.3rem,8vw,3.6rem) }
 }
+
+.browse { display: inline-block; margin-bottom: 1.25rem }
+.resource.directory main { display: block; overflow-wrap: anywhere }
+.directory h1 { font-size: clamp(2rem, 6vw, 3rem) }
+.directory h2 { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--green) }
+.directory h3 { margin: 1rem 0 .25rem }
+.directory ul { margin: 0; padding-left: 1.4rem }
+.directory li { margin-bottom: .75rem }
+.directory li a { display: inline-block; padding-block: .3rem }
+
+.browse { margin-right: 1rem }
+.selection + .selection { margin-top: 1rem }
+.archived { display: block; margin-top: 1rem; color: #4B5563 }
+.archived::before { content: "×"; display: inline-block; text-align: center; width: 1.5rem; margin-right: .5rem; background: #4B5563; color: white; border-radius: 1rem 1rem 0 0 }
