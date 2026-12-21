@@ -1,0 +1,40 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { previewRecords, productionInputs } = require('../scripts/collections');
+const { generate } = require('../scripts/pages');
+const home = require('node:fs').readFileSync(require.resolve('../index.html'), 'utf8');
+const demos = previewRecords();
+
+test('only synthetic fixtures enter the preview', () => {
+  assert.deepEqual(demos.map(t => t.status), ['active', 'active', 'archived', 'archived']);
+  for (const patch of [{ demo: false }, { contact: 'real@example.org' }, { live_url: 'https://example.org' }]) {
+    assert.throws(() => previewRecords([{ ...demos[0], ...patch }]), /Invalid preview/);
+  }
+});
+
+test('production export, link checks and email exclude demos even with a lost flag', () => {
+  const control = { id: 'WM-000001', demo: false, live_url: 'https://example.org', contact: 'test@example.org' };
+  const inputs = productionInputs([...demos, ...demos.map(t => ({ ...t, demo: false })), control]);
+  assert.deepEqual(inputs.exportRecords, [control]);
+  assert.deepEqual(inputs.linkChecks, [{ id: control.id, url: control.live_url }]);
+  assert.deepEqual(inputs.emailRecipients, [control.contact]);
+});
+
+test('collection boundaries and permanent IDs survive simulated recovery', () => {
+  for (const recovered of [false, true]) {
+    const records = demos.map(t => recovered && t.id === 'WM-900003' ? { ...t, status: 'active' } : t);
+    const pages = generate(home, records);
+    for (const t of records) {
+      const file = t.id.toLowerCase() + '/index.html';
+      const active = t.status === 'active';
+      assert.equal(pages.get('index.html').includes(file), active);
+      assert.equal(pages.get('sitemap.html').includes(file), active);
+      assert.equal(pages.get('graveyard.html').includes(file), !active);
+      assert.equal(pages.get(file).includes('Archived link'), !active);
+      if (!active) assert.ok(pages.get(file).includes(t.contact));
+    }
+    for (const html of pages.values()) assert.doesNotMatch(html, /(?:href|src)="(?:https?:|mailto:)/i);
+    assert.equal(pages.get('graveyard.html').includes('Fluid Dynamics'), !recovered);
+    assert.doesNotMatch(pages.get('graveyard.html'), /Heat Transfer/);
+  }
+});

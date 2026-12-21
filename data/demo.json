@@ -4,8 +4,14 @@
     "name": "Teapot Truss",
     "media": "HTML/JS Simulation",
     "subjects": [
-      { "discipline": "civil", "topic": "statics" },
-      { "discipline": "mechanical", "topic": "statics" }
+      {
+        "discipline": "civil",
+        "topic": "statics"
+      },
+      {
+        "discipline": "mechanical",
+        "topic": "statics"
+      }
     ],
     "description": "Move a suspended teapot along a truss and observe how the load shifts between the two supports.",
     "outcome": "Calculate the reactions supporting a suspended teapot.",
@@ -18,6 +24,76 @@
     "live_url": "https://example.invalid/teapot",
     "source_url": "https://example.invalid/teapot/source",
     "badge": "Classroom Ready",
-    "demo": true
+    "demo": true,
+    "status": "active"
+  },
+  {
+    "id": "WM-900002",
+    "name": "Pancake Radiator",
+    "media": "HTML/JS Simulation",
+    "subjects": [
+      {
+        "discipline": "mechanical",
+        "topic": "heat-transfer"
+      }
+    ],
+    "description": "Change the diameter of a pancake and compare cooling curves for equal amounts of batter.",
+    "outcome": "Predict how surface area affects the cooling rate of a pancake.",
+    "author": "Dr. Maple Stack",
+    "institution": "Kettle College",
+    "code": "PolyForm Noncommercial 1.0.0",
+    "content": "CC BY-NC 4.0",
+    "verified": "2026-12-19",
+    "reviewed": "2026-12-19",
+    "live_url": "https://example.invalid/demo-2",
+    "demo": true,
+    "status": "active",
+    "contact": "demo-2@example.invalid"
+  },
+  {
+    "id": "WM-900003",
+    "name": "Bubble Bath Turbine",
+    "media": "HTML/JS Simulation",
+    "subjects": [
+      {
+        "discipline": "mechanical",
+        "topic": "fluid-dynamics"
+      }
+    ],
+    "description": "Adjust the flow of bubbles through a miniature turbine and read the shaft speed and torque.",
+    "outcome": "Estimate the power supplied by a stream of bubbles.",
+    "author": "Dr. Suds Brook",
+    "institution": "Kettle College",
+    "code": "PolyForm Noncommercial 1.0.0",
+    "content": "CC BY-NC 4.0",
+    "verified": "2026-12-19",
+    "reviewed": "2026-12-19",
+    "live_url": "https://example.invalid/demo-3",
+    "demo": true,
+    "status": "archived",
+    "contact": "demo-3@example.invalid"
+  },
+  {
+    "id": "WM-900004",
+    "name": "Marshmallow Bridge",
+    "media": "HTML/JS Simulation",
+    "subjects": [
+      {
+        "discipline": "civil",
+        "topic": "statics"
+      }
+    ],
+    "description": "Apply a load to a candy bridge and compare the forces in its members.",
+    "outcome": "Identify which bridge members carry compression.",
+    "author": "Dr. Graham Puff",
+    "institution": "Kettle College",
+    "code": "PolyForm Noncommercial 1.0.0",
+    "content": "CC BY-NC 4.0",
+    "verified": "2026-12-19",
+    "reviewed": "2026-12-19",
+    "live_url": "https://example.invalid/demo-4",
+    "demo": true,
+    "status": "archived",
+    "contact": "demo-4@example.invalid"
   }
 ]

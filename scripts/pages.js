@@ -1,3 +1,4 @@
+const { previewRecords } = require('./collections');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -12,7 +13,7 @@ function card(tool, subjects, standalone) {
   const t = Object.fromEntries(Object.entries(tool).map(([k,v]) => [k, escape(v)]));
   const heading = standalone ? 'h1' : 'h2';
   function action(label, url, style) {
-    if (!url) return '';
+    if (!url || tool.status === 'archived') return '';
     if (tool.demo) {
       if (standalone) return '';
       return `<button hidden type="button" class="${style}">${label}</button>`;
@@ -31,22 +32,25 @@ function card(tool, subjects, standalone) {
       <code>${t.id}</code>
       ${tool.badge === 'Classroom Ready' ? `<span class="badge" role="img" title="${badge}" aria-label="${badge}">✓</span>` : ''}
     </div>
+    ${tool.status === 'archived' ? '<strong class="archived">Archived link · Graveyard</strong>' : ''}
     <${heading}>${t.name}</${heading}>
     <p class="subjects">${subjects}</p>
     <p>${t.description}</p>
     <div class="outcome"><strong>Learning outcome</strong><div>${t.outcome}</div></div>
     ${actions ? `<div class="actions">${actions}</div>` : ''}
     <div class="details">
+      ${tool.status === 'archived' && t.contact ? `<div>Author contact: ${t.contact}</div>` : ''}
       <strong>${t.author} · ${t.institution}</strong>
       <div>${t.code ? 'Code: ' + t.code + ' | ' : ''}Content: ${t.content}</div>
-      <div>Link verified: ${t.verified} · Reviewed: ${t.reviewed} (Human)</div>
+      <div>${tool.status === 'archived' ? 'Last verified' : 'Link verified'}: ${t.verified} · Reviewed: ${t.reviewed} (Human)</div>
     </div>
   </article>`.replace(/ +$/gm, '');
 }
 
 function generate(home, records) {
   const pages = new Map();
-  const branches = new Map();
+  const active = new Map();
+  const archived = new Map();
   const shared = home.match(/<header>[\s\S]*?<\/header>/)[0];
   const header = shared
     .replaceAll('href="#', 'href="../index.html#').replace('src="assets/', 'src="../assets/');
@@ -56,6 +60,8 @@ function generate(home, records) {
     if (!/^WM-[0-9]{6}$/.test(tool.id)) throw Error('Invalid ID: ' + tool.id);
     const file = tool.id.toLowerCase() + '/index.html';
     if (pages.has(file)) throw Error('Duplicate ID: ' + tool.id);
+    const inGraveyard = tool.status === 'archived';
+    const branches = inGraveyard ? archived : active;
     const pairs = resolveSubjects(tool);
     for (const { discipline, topic } of pairs) {
       if (!branches.has(discipline)) branches.set(discipline, new Map());
@@ -80,25 +86,28 @@ function generate(home, records) {
   <main id="main" class="wrap" tabindex="-1">
     <a href="../index.html#home">← Engineering map</a>
     ${card(tool, subjects, true)}
-    <a href="../sitemap.html">Browse the resource index</a>
+    ${inGraveyard ? '<a href="../graveyard.html">Browse the Graveyard</a>' : '<a href="../sitemap.html">Browse the resource index</a>'}
     ${tool.demo ? '<p class="preview-note">Fictional example. No external tool or source files are available.</p>' : ''}
   </main>
   ${footer}
 </body>
 </html>
 `);
-    links.push(`<div class="selection">${card(tool, subjects, false)}
+    if (!inGraveyard) links.push(`<div class="selection">${card(tool, subjects, false)}
       <a class="permalink" href="${file}">View permanent page →</a></div>`);
   }
   const region = /<!-- selection:start -->[\s\S]*?<!-- selection:end -->/;
   if (!region.test(home)) throw Error('Missing selection markers');
   pages.set('index.html', home.replace(region, () =>
     '<!-- selection:start -->\n' + links.join('\n') + '\n<!-- selection:end -->'));
-  pages.set('sitemap.html', resourceIndex(branches, shared.replaceAll('href="#', 'href="index.html#'), footer));
+  const indexHeader = shared.replaceAll('href="#', 'href="index.html#');
+  pages.set('sitemap.html', resourceIndex(active, indexHeader, footer, false));
+  pages.set('graveyard.html', resourceIndex(archived, indexHeader, footer, true));
   return pages;
 }
 
-function resourceIndex(branches, header, footer) {
+function resourceIndex(branches, header, footer, inGraveyard) {
+  const title = inGraveyard ? 'Graveyard' : 'Resource index';
   const lines = [];
   const alphabetical = ([a], [b]) => a.localeCompare(b, 'en');
   for (const [discipline, topics] of [...branches].sort(alphabetical)) {
@@ -117,14 +126,16 @@ function resourceIndex(branches, header, footer) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resource index · WaymarkOER</title>
+  <title>${title} · WaymarkOER</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="resource directory">
   <a class="skip" href="#main">Skip to content</a>
   ${header}
   <main id="main" class="wrap" tabindex="-1">
-    <h1>Resource index</h1>
+    <h1>${title}</h1>
+    <p class="preview-note">${inGraveyard ? 'These fictional tools have simulated broken links. Their author contacts are examples only.' : 'Active fictional tools grouped by discipline and topic.'}</p>
+    ${inGraveyard ? '<a href="sitemap.html">Browse active tools</a>' : '<a href="graveyard.html">Browse archived tools in the Graveyard</a>'}
     ${lines.length ? lines.join('\n    ') : '<p>No tools are currently listed.</p>'}
   </main>
   ${footer}
@@ -136,7 +147,7 @@ function resourceIndex(branches, header, footer) {
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const pages = generate(home, require('../data/demo.json'));
+  const pages = generate(home, previewRecords());
   for (const [file, html] of pages) {
     const dest = path.join(root, file);
     fs.mkdirSync(path.dirname(dest), { recursive: true });

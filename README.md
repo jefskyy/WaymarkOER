@@ -23,3 +23,9 @@ Edit the example records in `data/demo.json`. Run `node scripts/pages.js` to ref
 Curators maintain [the topic registry](data/topics.json). Keep the keys stable when renaming a topic or discipline. Each topic lists the disciplines approved for that topic in the preview. The starting pairs follow [the demonstration records](docs/demo.md).
 
 In each tool’s `subjects` array, list one pair per intended use. For example, `{"discipline": "civil", "topic": "statics"}` covers Civil Engineering alone. Add a second pair for Mechanical Engineering when the tool supports both. The generator checks every pair before writing any pages.
+
+## Fictional preview
+
+[Active tools](sitemap.html) and [archived tools](graveyard.html) use synthetic records from data/demo.json. Run `node scripts/pages.js` and `node --test` to regenerate and verify the preview. Archived contact details are inert examples.
+
+Future production exports, link checks and email jobs should use the corresponding lists from `productionInputs` in scripts/collections.js. Only explicitly non-demo records outside the demo ID list qualify. The preview never runs those jobs.
