@@ -36,7 +36,8 @@ function observe(tool, history, event) {
   if (previous && (cycle < previous || at <= entry.lastCheck)) return false;
   const result = classify(tool, event);
   const month = entry.cycles[cycle];
-  if (!month && cycle !== at.slice(0, 7)) return false;
+  const elapsedMonths = monthNumber(at.slice(0, 7)) - monthNumber(cycle);
+  if (elapsedMonths < 0 || elapsedMonths > (month ? 1 : 0)) return false;
   if (!month && previous && entry.cycles[previous].due) {
     const pending = entry.cycles[previous];
     // Do not start a second cycle while the original retry window is open.
@@ -44,7 +45,8 @@ function observe(tool, history, event) {
     pending.outcome = 'inconclusive';
     delete pending.due;
   }
-  if (month?.due && at < month.due) return false;
+  // Positive identity evidence can end a pending cycle immediately.
+  if (month?.due && at < month.due && result !== 'match') return false;
   if (month?.outcome && !(month.outcome === 'failed' && result === 'match')) return false;
 
   if (!month && previous) {
@@ -69,7 +71,9 @@ function observe(tool, history, event) {
     run.started ??= at;
     const minutes = offsets[run.failures++];
     if (minutes !== undefined) {
-      run.due = new Date(Date.parse(run.started) + minutes * 60000).toISOString();
+      // Keep the original offsets, but never count rapid catch-up runs as retries.
+      const target = Date.parse(run.started) + minutes * 60000;
+      run.due = new Date(Math.max(target, time + 120000)).toISOString();
     } else {
       delete run.due;
       run.outcome = 'failed';
@@ -110,7 +114,10 @@ function resolvePending(entry, reason) {
 }
 
 function followUps(records, history) {
+  const seen = new Set();
   return records.flatMap(tool => {
+    if (seen.has(tool.id)) return [];
+    seen.add(tool.id);
     const entry = current(tool, history);
     return entry ? Object.values(entry.cycles).map(run => run.followUp)
       .filter(item => item?.state === 'open') : [];
@@ -133,10 +140,16 @@ function schedule(records, history) {
     const cycle = entry?.latest;
     const due = entry?.cycles[cycle].due;
     if (!cycle) return { id: tool.id, due: 'initial' };
-    if (due) return { id: tool.id, cycle, due };
+    const started = entry.cycles[cycle].started;
+    const windowEnd = started && Date.parse(started) + 36 * 3600000;
+    if (due && (due.slice(0, 7) === cycle || Date.parse(due) <= windowEnd)) {
+      return { id: tool.id, cycle, due };
+    }
     const next = new Date(cycle + '-01T00:00:00.000Z');
     next.setUTCMonth(next.getUTCMonth() + 1);
-    return { id: tool.id, cycle: next.toISOString().slice(0, 7), due: next.toISOString() };
+    const nextCycle = next.toISOString().slice(0, 7);
+    const earliest = new Date(Math.max(Date.parse(entry.lastCheck) + 1, due ? Date.parse(due) : 0));
+    return { id: tool.id, cycle: nextCycle, due: (next < earliest ? earliest : next).toISOString() };
   });
 }
 

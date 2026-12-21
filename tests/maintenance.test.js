@@ -197,3 +197,58 @@ test('separate CLI processes rebuild the temporary site and leave curator source
   assert.doesNotMatch(read('graveyard.html'), /wm-000001/);
   assert.deepEqual(JSON.parse(read('data/sources.json')), [source]);
 });
+
+test('late checks cannot consume missed retries in a burst or revive stale cycles', () => {
+  const h = {};
+  observe(tool, h, event(0));
+  observe(tool, h, event(2160));
+  assert.equal(schedule([tool], h)[0].due, event(2162).at);
+  for (const minute of [2160.1, 2160.2, 2161]) {
+    assert.equal(observe(tool, h, event(minute)), false);
+  }
+  assert.equal(observe(tool, h, event(0, '2027-01', { at: event(0, '2027-03').at })), false);
+  checkViews(h, 'active');
+});
+
+test('identified recovery during a long retry window immediately restores an archived listing', () => {
+  const h = {};
+  fail(h, '2027-01');
+  observe(tool, h, event(0, '2027-02'));
+  observe(tool, h, event(2, '2027-02'));
+  assert.equal(observe(tool, h, event(4, '2027-02', { ...healthy, title: 'Unrelated' })), false);
+  checkViews(h, 'archived');
+  assert.ok(observe(tool, h, event(5, '2027-02', healthy)));
+  checkViews(h, 'active');
+  assert.equal(schedule([tool], h)[0].cycle, '2027-03');
+  assert.equal(h[tool.id].streak, 0);
+});
+
+test('duplicate input rows produce one inert draft and mismatched monthly keys are excluded', () => {
+  const h = {};
+  fail(h, '2027-01');
+  assert.equal(previews([tool, tool], h).length, 1);
+  h[tool.id].cycles['2027-01'].reminder.key = 'WM-000001/2026-12';
+  assert.deepEqual(previews([tool], h), []);
+});
+
+test('blocked checks roll over without trapping the schedule in a past month', () => {
+  const h = {};
+  const at = '2027-01-31T23:59:00.000Z';
+  observe(tool, h, event(0, '2027-01', { at, status: 429 }));
+  const [next] = schedule([tool], h);
+  assert.equal(next.cycle, '2027-02');
+  assert.ok(observe(tool, h, event(0, next.cycle, { at: next.due, ...healthy })));
+  assert.equal(h[tool.id].cycles['2027-01'].outcome, 'inconclusive');
+  checkViews(h, 'active');
+});
+
+test('one open follow-up survives a gap and closes before a new failure streak', () => {
+  const h = {};
+  for (const month of ['01', '02', '03', '05', '06', '07']) fail(h, '2027-' + month);
+  const open = () => followUps([tool, tool], h).map(item => item.reference);
+  assert.deepEqual(open(), ['local/WM-000001/2027-03']);
+  observe(tool, h, event(2165, '2027-07', healthy));
+  assert.deepEqual(open(), []);
+  for (const month of ['08', '09', '10']) fail(h, '2027-' + month);
+  assert.deepEqual(open(), ['local/WM-000001/2027-10']);
+});

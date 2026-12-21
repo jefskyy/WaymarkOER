@@ -3,14 +3,18 @@ const { current } = require('./maintenance');
 
 function previews(records, history) {
   const result = [];
+  const seen = new Set();
   for (const tool of records) {
     const entry = current(tool, history);
     const to = publicContact(tool);
     if (!entry?.streak || !to) continue;
     const run = entry.cycles[entry.latest];
     if (run.outcome !== 'failed' || run.reminder?.state !== 'pending') continue;
+    const key = tool.id + '/' + entry.latest;
+    if (run.reminder.key !== key || seen.has(key)) continue;
+    seen.add(key);
     result.push({
-      key: run.reminder.key, to,
+      key, to,
       subject: 'WaymarkOER link check for ' + tool.id,
       text: [
         'We could not verify ' + tool.name + ' during the ' + entry.latest + ' monthly check.',

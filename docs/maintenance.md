@@ -18,7 +18,7 @@ In a disposable preview with a fictional approved listing, run `node scripts/mai
 }
 ```
 
-Use one writer at a time. The command persists observations in data/link-history.json and rebuilds pages and search. The next invocation reads the stored due time. Keep the original cycle across month boundaries. Retry at two minutes and 12, 24 and 36 hours from the first failure. Each run consumes at most one due observation. Access blocks, checker outages and uncertain results defer the decision. For a checker outage supply `"error": "outage"`. For a resource timeout use `"error": "timeout"`.
+Use one writer at a time. The command persists observations in data/link-history.json and rebuilds pages and search. The next invocation reads the stored due time. Keep the original cycle across month boundaries. Retry at two minutes and 12, 24 and 36 hours from the first failure. Each run consumes at most one due observation. After a delayed check, the next failure retry is at least two minutes away. A verified recovery can end the cycle immediately. A pending retry can cross a month boundary within the original 36-hour window. Blocked checks beyond that window yield to the next monthly cycle. Access blocks, checker outages and uncertain results defer the decision. For a checker outage supply `"error": "outage"`. For a resource timeout use `"error": "timeout"`.
 
 The fifth failure archives the listing. A 200 response must include a matching `finalUrl` and the approved title in `title` or the Waymark ID in `resourceId`. Recovery resets the streak. A changed URL requires [curator approval](curation.md). A retired tool stays outside all future checks.
 
