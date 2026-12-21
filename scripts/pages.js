@@ -29,7 +29,7 @@ function card(tool, subjects, standalone, review) {
     action('Navigate to tool', tool.live_url, 'button'),
     action('View Source / Remix', tool.source_url, 'secondary')
   ].join('');
-  const display = assessment(review, tool.status === 'archived', standalone);
+  const display = assessment(review, tool.status === 'archived', standalone, tool.archivedAt);
   return `<article class="tool-card">
     <div class="card-top">
       <span class="media">${t.media}</span>

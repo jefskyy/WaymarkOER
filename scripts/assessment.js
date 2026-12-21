@@ -29,7 +29,7 @@ const descriptions = {
   classroom: 'Classroom Ready badge: Ready to use in class today. Includes a clear learning objective, a reset button, and brief notes or guiding questions so another instructor can adopt it without guesswork.',
   adoptable: 'Adoptable OER badge: Our highest standard for open teaching tools. Meets all Classroom Ready standards, includes an open license for legal sharing, and provides editable source files so other faculty can adapt or customize it for their own courses.',
   access: 'Access Verified badge: Built for all learners. Checked for keyboard-only navigation, readable color contrast, and screen-reader labels—so students can use this tool with assistive technology and no login required.',
-  archived: 'This resource was unavailable at its last monthly check. You can contact the author below to ask about access.'
+  archived: 'Archived · Dead link. This resource was unavailable at its last monthly check. Contact the author to ask about access.'
 };
 
 const artwork = {
@@ -46,14 +46,24 @@ function icon(key, prefix) {
   return `<img class="badge" src="${src}" width="${size}" height="${size}" alt="${text}" title="${text}">`;
 }
 
-function assessment(review, archived, standalone) {
+function assessment(review, archived, standalone, archivedAt) {
   const { date, quality, accessVerified } = assess(review);
   const prefix = standalone ? '../' : '';
   const earned = Object.keys(groups).filter(key =>
     key === 'access' ? accessVerified : key !== 'listed' && groups[key] === quality);
-  const icons = [...earned];
-  if (archived) icons.push('archived');
-  const badges = icons.map(key => icon(key, prefix)).join('');
+  const icons = archived ? ['archived', ...earned] : earned;
+  function updated(key) {
+    if (key === 'archived') return archivedAt?.slice(0, 10) || '9999-12-31';
+    const recorded = review.badgeDates?.[key];
+    return typeof recorded === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(recorded) &&
+      recorded <= date && Number.isFinite(Date.parse(recorded)) &&
+      new Date(recorded).toISOString().startsWith(recorded) ? recorded : date;
+  }
+  // Stable ties keep the link warning first, followed by quality and access.
+  const badges = icons.sort((a, b) => updated(b).localeCompare(updated(a))).map(key => {
+    const label = key === 'archived' ? 'Dead link' : groups[key];
+    return `<a href="${prefix}rubric.html#${key}">${icon(key, prefix)}<span aria-hidden="true">${label}</span></a>`;
+  }).join('');
   const results = Object.entries(criteria).map(([group, keys]) => {
     const items = keys.map(key => {
       const value = review?.findings?.[key];
@@ -68,7 +78,7 @@ function assessment(review, archived, standalone) {
         ${results.join('\n        ')}
       </details>` : '';
   return {
-    badges: badges ? `<span class="badges">${badges}</span>` : '',
+    badges: badges ? `<span class="badges" role="group" aria-label="Tool badges, newest first">${badges}</span>` : '',
     date: date ? `Reviewed: <time datetime="${date}">${date}</time> (Human)` : 'No dated human review',
     details: `${details}<a class="rubric-link" href="${prefix}rubric.html">View review rubric</a>`
   };
@@ -76,7 +86,7 @@ function assessment(review, archived, standalone) {
 
 function rubric(header, footer) {
   const sections = Object.entries(criteria).map(([key, items]) =>
-    `<h2>${key === 'listed' ? '' : icon(key, '')}${groups[key]}</h2>
+    `<h2 id="${key}">${key === 'listed' ? '' : icon(key, '')}${groups[key]}</h2>
     <ul>${items.map(item => `<li>${labels[item]}</li>`).join('')}</ul>`).join('\n    ');
   return `<!doctype html>
 <html lang="en">
@@ -94,7 +104,7 @@ function rubric(header, footer) {
     <p>A human reviewer records Pass, Needs Attention or Not Applicable for each check. Every applicable check must pass, with at least one Pass per group. An unrecorded result leaves that group incomplete.</p>
     <p>Listed tools have no quality icon. Classroom Ready requires Listed, and Adoptable OER requires both earlier groups. Only the highest quality badge appears. Reviewers assess Access Verified separately.</p>
     ${sections}
-    <h2>${icon('archived', '')}Archived link</h2>
+    <h2 id="archived">${icon('archived', '')}Archived link</h2>
     <p>The tool was unavailable at its last monthly check. Its Graveyard entry keeps the earlier review and the author’s public contact information.</p>
     <a href="sitemap.html">Browse the resource index</a> · <a href="graveyard.html">Browse the Graveyard</a>
   </main>

@@ -130,7 +130,8 @@ function publicRecords(records, history = require('../data/link-history.json')) 
     if (!entry) return tool;
     const status = entry.streak ? 'archived' : entry.lastSuccess ? 'active' : tool.status;
     const verified = entry.lastSuccess?.slice(0, 10);
-    return { ...tool, status, verified: verified > tool.verified ? verified : tool.verified };
+    const archivedAt = entry.cycles[entry.lastFailed]?.confirmed;
+    return { ...tool, status, archivedAt, verified: verified > tool.verified ? verified : tool.verified };
   });
 }
 

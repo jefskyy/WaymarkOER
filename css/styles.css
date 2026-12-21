@@ -87,27 +87,55 @@ main:has(#home:target), main:not(:has(section:target)) { padding-block: 2rem }
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   justify-items: start;
-  align-content: center;
   row-gap: .45rem;
 }
 .card-top:has(.badges) .media { align-self: end }
 .card-top:has(.badges) code { margin: 0; align-self: start }
 .badges {
-  display: flex;
-  align-items: center;
   grid-column: 2;
   grid-row: 1 / span 2;
-  margin: -.5rem -.5rem -.5rem 0;
+  display: flex;
+  max-width: calc(100cqi - 10rem);
+  gap: .25rem;
+  padding: .35rem;
+  border: 1px solid #d8dfda;
+  border-radius: 1.25rem;
+  background: #f5f7f4;
+  box-shadow: 0 2px 3px #253f3210, 0 6px 16px #253f321a, inset 0 1px white;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: .35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue) transparent;
 }
-.badge { vertical-align: middle; flex: none; object-fit: contain }
-.badge[src$=".jpeg"] { width: 6.5rem; height: 6.5rem }
+.badges a {
+  display: grid;
+  flex: 0 0 7.5rem;
+  justify-items: center;
+  align-content: end;
+  scroll-snap-align: start;
+  color: var(--green);
+  text-decoration: none;
+  font-size: .8125rem;
+  padding-bottom: .35rem;
+  border-radius: .95rem;
+}
+.badges a:is(:hover, :focus-visible) { background: #e3ebe4; outline-offset: -3px }
+.badges a[href$="#archived"] { color: #414c59 }
+.badge { object-fit: contain; flex: none }
+.badges .badge { width: 7.5rem; height: 7.5rem; mix-blend-mode: multiply }
+.badges .badge[src$=".png"] { padding: 1rem }
 .rubric .badge[src$=".jpeg"] { width: 5rem; height: 5rem }
-.badges .badge[src$=".png"] { margin-inline: .35rem }
-@container (max-width: 24rem) {
-  .card-top:has(.badge + .badge) { display: flex; justify-content: space-between }
-  .card-top:has(.badge + .badge) code { align-self: center }
-  .badges:has(.badge + .badge) { width: 100%; margin: 0; justify-content: center }
-  .badges:has(.badge + .badge) .badge[src$=".jpeg"] { width: min(6rem, 37cqi); height: auto }
+.rubric h2:target { scroll-margin-top: 1rem; text-decoration: underline var(--orange); text-underline-offset: .22em }
+@container (max-width: 34rem) {
+  .card-top:has(.badges a + a) { display: flex; justify-content: space-between }
+  .card-top:has(.badges a + a) code { align-self: center }
+  .badges:has(a + a) { max-width: 100%; margin: .45rem 0 .25rem auto }
+}
+@container (max-width: 18rem) {
+  .card-top:has(.badges) { display: flex; justify-content: space-between }
+  .card-top:has(.badges) code { align-self: center }
+  .badges { max-width: 100%; margin-left: auto }
 }
 .rubric h2 { display: flex; align-items: center; gap: .6rem; margin-top: 1.6rem }
 .assessment { margin-top: .75rem; border-top: 1px solid var(--line) }
