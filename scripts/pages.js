@@ -111,6 +111,11 @@ function generate(home, records) {
   })).sort(byLabel);
   const network = tree.length
     ? `<div id="network" hidden data-branches="${escape(JSON.stringify(tree))}">
+      <fieldset class="map-order">
+        <legend>Start with</legend>
+        <label><input type="radio" name="order" value="discipline" checked> Discipline</label>
+        <label><input type="radio" name="order" value="topic"> Topic</label>
+      </fieldset>
       <div class="map-bar"><button type="button" hidden>← Back</button><span aria-live="polite"></span></div>
       <div class="map-stage"><div class="graph" aria-hidden="true"></div><div class="choices"></div></div>
     </div>

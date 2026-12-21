@@ -64,3 +64,27 @@ test('shared Statics routes retain their discipline and the same permanent tool'
   assert.deepEqual(civil.children[0].children.map(tool => tool.file), ['wm-900001/index.html']);
   assert.deepEqual(mechanical.children[0].children.map(tool => tool.file), ['wm-900002/index.html']);
 });
+
+test('topic-first and discipline-first routes preserve exactly the active pairs', () => {
+  const { discoveryOrders } = require('../js/network');
+  for (const records of [demos, demos.slice(1), demos.slice(2)]) {
+    const html = generate(home, records).get('index.html');
+    const data = html.match(/data-branches="([^"]+)"/);
+    const orders = discoveryOrders(data ? JSON.parse(data[1].replaceAll('&quot;', '"')) : []);
+    const expected = records.filter(t => t.status === 'active').flatMap(t =>
+      t.subjects.map(s => [s.discipline, s.topic, t.id])).sort();
+    for (const [order, branches] of Object.entries(orders)) {
+      const routes = [];
+      for (const first of branches) {
+        assert.ok(first.children.length);
+        for (const second of first.children) {
+          assert.ok(second.children.length);
+          const pair = order === 'topic' ? [second.id, first.id] : [first.id, second.id];
+          for (const tool of second.children) routes.push([...pair, tool.id]);
+        }
+      }
+      assert.deepEqual(routes.sort(), expected);
+    }
+    assert.equal(orders.topic.filter(t => t.id === 'statics').length, records === demos ? 1 : 0);
+  }
+});

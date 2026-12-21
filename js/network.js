@@ -1,8 +1,30 @@
-(() => {
+function discoveryOrders(disciplines) {
+  const topics = new Map();
+  for (const discipline of disciplines) {
+    for (const { id, label, children } of discipline.children) {
+      if (!topics.has(id)) topics.set(id, { id, label, children: [] });
+      topics.get(id).children.push({ id: discipline.id, label: discipline.label, children });
+    }
+  }
+  return {
+    discipline: disciplines,
+    topic: [...topics.values()].sort((a, b) => a.label.localeCompare(b.label, 'en'))
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { discoveryOrders };
+
+if (typeof document !== 'undefined') initializeNetwork();
+
+function initializeNetwork() {
   const container = document.getElementById('network');
   if (!container || !window.cytoscape) return;
 
-  const root = { id: 'engineering', label: 'Engineering', children: JSON.parse(container.dataset.branches) };
+  const disciplines = JSON.parse(container.dataset.branches);
+  const orders = discoveryOrders(disciplines);
+  const picker = container.querySelector('.map-order');
+  let order;
+  const root = { id: 'engineering', label: 'Engineering' };
   const stage = container.querySelector('.map-stage');
   const choices = stage.querySelector('.choices');
   const trail = container.querySelector('.map-bar span');
@@ -61,6 +83,9 @@
 
   function show(ids, focus) {
     const previous = path;
+    order = history.state?.mapOrder === 'topic' ? 'topic' : 'discipline';
+    root.children = orders[order];
+    picker.querySelector(`[value="${order}"]`).checked = true;
     path = [root];
     for (const id of ids) {
       const child = path.at(-1).children.find(item => item.id === id);
@@ -85,7 +110,7 @@
         };
       } else control.onclick = () => {
         const route = [...path.slice(1), child].map(item => item.id);
-        history.pushState({ mapPath: route }, '');
+        history.pushState({ mapOrder: order, mapPath: route }, '');
         show(route, true);
       };
       choices.append(control);
@@ -124,11 +149,17 @@
     panel.append(close, card);
   }
 
+  picker.addEventListener('change', event => {
+    history.pushState({ mapOrder: event.target.value, mapPath: [] }, '');
+    show([], false);
+  });
+
   back.onclick = () => history.back();
   window.addEventListener('popstate', () => {
     document.querySelector('.tool-panel[open]')?.close();
     const ids = history.state?.mapPath ?? [];
-    if (ids.length === path.length - 1 && ids.every((id, i) => path[i + 1].id === id)) return;
+    const nextOrder = history.state?.mapOrder ?? 'discipline';
+    if (nextOrder === order && ids.length === path.length - 1 && ids.every((id, i) => path[i + 1].id === id)) return;
     show(ids, true);
   });
   document.addEventListener('keydown', event => {
@@ -142,4 +173,4 @@
   document.querySelector('.map-help').hidden = false;
   show(history.state?.mapPath ?? [], false);
   new ResizeObserver(layout).observe(stage);
-})();
+}
