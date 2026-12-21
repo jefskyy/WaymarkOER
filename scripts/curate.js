@@ -1,0 +1,82 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { answers } = require('./forms');
+const { assess, criteria } = require('./reviews');
+const { resolveSubjects } = require('./topics');
+const { publicContact, previewRecords } = require('./collections');
+const { disciplines, topics } = require('../data/topics.json');
+
+function validate(tool, review) {
+  if (!assess(review).quality || !criteria.listed.every(k => review.findings[k] === 'Pass')) {
+    throw Error('Require a dated human review with all listing checks passed');
+  }
+  if (!publicContact(tool)) throw Error('Verify public contact and consent');
+  for (const key of ['name', 'description', 'author', 'institution', 'media', 'outcome', 'content']) {
+    if (typeof tool[key] !== 'string' || !tool[key].trim()) throw Error('Missing ' + key);
+  }
+  for (const value of [tool.live_url, tool.source_url].filter(v => v !== undefined)) {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password) throw Error('Expected HTTPS');
+  }
+  resolveSubjects(tool);
+}
+
+function allocate(records) {
+  const taken = new Set(records.map(t => t.id));
+  for (let n = 1; n < 900000; n++) {
+    const id = 'WM-' + String(n).padStart(6, '0');
+    if (!taken.has(id)) return id;
+  }
+  throw Error('No Waymark IDs available');
+}
+
+function curate(state, decision) {
+  const { records, reviews } = structuredClone(state);
+  const { issue, body, review } = decision;
+  if (!Number.isSafeInteger(issue) || issue < 1 || decision.approved !== true) {
+    throw Error('Require curator approval and a GitHub issue number');
+  }
+  const prior = records.find(t => t.issues.includes(issue));
+  if (prior) return { records, reviews, id: prior.id };
+  if (decision.action !== 'submit') throw Error('Unknown request');
+  const fields = answers(body);
+  const topic = fields.topic === 'Create a new topic' ? decision.approvedTopic :
+    Object.keys(topics).find(key => topics[key].name === fields.topic);
+  const subjects = fields.disciplines.split(/,\s*/).map(label => ({
+    topic, discipline: Object.keys(disciplines).find(key => disciplines[key] === label)
+  }));
+  const metadata = fields.format === 'HTML' ? decision.metadata : fields;
+  const id = allocate(records);
+  const tool = {
+    id, issues: [issue], demo: false, status: 'active', subjects,
+    name: metadata?.name, description: metadata?.description, media: fields.format,
+    author: fields.author, institution: fields.institution, course: fields.course,
+    outcome: fields.outcome, live_url: fields.url, content: fields.content,
+    code: fields.code === 'None' ? '' : fields.code, citation: { preferred: fields.citation },
+    contact: fields.contact, contactApproved: true, verified: review?.date
+  };
+  validate(tool, review);
+  records.push(tool);
+  reviews[id] = review;
+  return { records, reviews, id };
+}
+
+if (require.main === module) {
+  const root = path.resolve(__dirname, '..');
+  const state = { records: require('../data/sources.json'), reviews: require('../data/reviews.json') };
+  const result = curate(state, JSON.parse(fs.readFileSync(process.argv[2], 'utf8')));
+  const records = [...previewRecords(), ...result.records];
+  const pages = require('./pages');
+  const output = pages.generate(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), records, result.reviews);
+  output.set('js/search-data.js', pages.searchData(records));
+  for (const [key, value] of [['reviews', result.reviews], ['sources', result.records]]) {
+    const file = path.join(root, 'data', key + '.json');
+    const original = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (JSON.stringify(original) === JSON.stringify(value)) continue;
+    fs.writeFileSync(file + '.tmp', JSON.stringify(value, null, 2) + '\n');
+    fs.renameSync(file + '.tmp', file);
+  }
+  pages.write(output);
+  console.log(result.id);
+}
+module.exports = { curate };
